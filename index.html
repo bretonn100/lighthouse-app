@@ -203,7 +203,7 @@
 
     .kpi-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
       gap: 1rem;
       margin-bottom: 1.5rem;
     }
@@ -227,7 +227,7 @@
     }
 
     .kpi-value {
-      font-size: 1.65rem;
+      font-size: 1.55rem;
       font-weight: 800;
       color: var(--text);
     }
@@ -254,9 +254,16 @@
       font-weight: 700;
     }
 
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      align-items: center;
+    }
+
     .form-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
       gap: 0.75rem;
       align-items: end;
       background: var(--surface-alt);
@@ -305,7 +312,7 @@
 
     .search-bar {
       width: 100%;
-      max-width: 320px;
+      max-width: 280px;
     }
 
     .table-wrap {
@@ -315,7 +322,7 @@
     table {
       width: 100%;
       border-collapse: collapse;
-      min-width: 680px;
+      min-width: 720px;
       font-size: 0.9rem;
     }
 
@@ -352,8 +359,8 @@
     .badge-urgent { background: #fee2e2; color: #991b1b; }
     .badge-info { background: #e0f2fe; color: #075985; }
 
-    .text-ok { color: var(--success); font-weight: 700; }
-    .text-bad { color: var(--danger); font-weight: 700; }
+    .text-success { color: var(--success); font-weight: 700; }
+    .text-danger { color: var(--danger); font-weight: 700; }
 
     .link-btn {
       color: var(--accent);
@@ -383,7 +390,7 @@
         align-items: flex-start;
       }
       .kpi-value {
-        font-size: 1.4rem;
+        font-size: 1.35rem;
       }
     }
   </style>
@@ -414,7 +421,7 @@
     <div class="tabs-inner">
       <button class="tab-btn active" onclick="switchTab('dashboard', this)">לוח בקרה</button>
       <button class="tab-btn" onclick="switchTab('buildings', this)">בניינים פעילים</button>
-      <button class="tab-btn" onclick="switchTab('budget', this)">תקציבים והוצאות</button>
+      <button class="tab-btn" onclick="switchTab('expenses', this)">תקציב והוצאות</button>
       <button class="tab-btn" onclick="switchTab('leads', this)">לידים וגיוס</button>
       <button class="tab-btn" onclick="switchTab('vendors', this)">מאגר ספקים</button>
       <button class="tab-btn" onclick="switchTab('checks', this)">נקודות לבדיקה</button>
@@ -438,8 +445,8 @@
           <div class="kpi-value" id="kpi-fee">₪0</div>
         </div>
         <div class="kpi-card orange">
-          <div class="kpi-label">לידים פתוחים</div>
-          <div class="kpi-value" id="kpi-leads">0</div>
+          <div class="kpi-label">הוצאות בפועל שנרשמו</div>
+          <div class="kpi-value" id="kpi-actual-expenses">₪0</div>
         </div>
         <div class="kpi-card red">
           <div class="kpi-label">בדיקות דחופות / לטיפול</div>
@@ -449,7 +456,7 @@
 
       <div class="card">
         <div class="card-header">
-          <h2>סיכום תקציבים ודמי ניהול (30%) לפי בניין</h2>
+          <h2>סיכום תקציבים, דמי ניהול (30%) והוצאות בפועל לפי בניין</h2>
         </div>
         <div class="table-wrap">
           <table>
@@ -461,6 +468,7 @@
                 <th>דמי ניהול (30%)</th>
                 <th>יתרה לתפעול (70%)</th>
                 <th>הוצאות בפועל</th>
+                <th>נותר בתקציב תפעול</th>
               </tr>
             </thead>
             <tbody id="dashboard-buildings-body"></tbody>
@@ -542,11 +550,26 @@
       </div>
     </section>
 
-    <!-- תקציבים והוצאות -->
-    <section id="tab-budget" class="tab-panel">
+    <!-- תקציב והוצאות -->
+    <section id="tab-expenses" class="tab-panel">
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">סה"כ מתוכנן (בתצוגה)</div>
+          <div class="kpi-value" id="exp-kpi-planned">₪0</div>
+        </div>
+        <div class="kpi-card orange">
+          <div class="kpi-label">סה"כ בפועל (בתצוגה)</div>
+          <div class="kpi-value" id="exp-kpi-actual">₪0</div>
+        </div>
+        <div class="kpi-card green" id="exp-kpi-diff-card">
+          <div class="kpi-label">הפרש (מתוכנן פחות בפועל)</div>
+          <div class="kpi-value" id="exp-kpi-diff">₪0</div>
+        </div>
+      </div>
+
       <div class="card">
         <div class="card-header">
-          <h2>הוספת שורת תקציב / הוצאה</h2>
+          <h2>רישום הוצאה / תקציב מול ביצוע</h2>
         </div>
         <form class="form-grid" onsubmit="addExpense(event)">
           <div class="field">
@@ -555,8 +578,8 @@
           </div>
           <div class="field">
             <label>בניין</label>
-            <input id="e-building" list="buildings-list" required placeholder="למשל: אבן גבירול 45" />
-            <datalist id="buildings-list"></datalist>
+            <input id="e-building" list="buildings-datalist" required placeholder="בחר או הקלד בניין" />
+            <datalist id="buildings-datalist"></datalist>
           </div>
           <div class="field">
             <label>קטגוריה</label>
@@ -564,26 +587,29 @@
               <option>ניקיון</option>
               <option>גינון</option>
               <option>משאבות</option>
-              <option>גנרטור</option>
+              <option>גנרטורים</option>
               <option>כיבוי אש</option>
+              <option>מעליות</option>
               <option>ביטוח</option>
-              <option>תיקונים</option>
+              <option>חשמל ומים</option>
+              <option>תיקון / תחזוקה</option>
+              <option>אחר</option>
             </select>
           </div>
           <div class="field">
-            <label>ספק / פירוט</label>
-            <input id="e-vendor" required placeholder="שם ספק או תיאור" />
+            <label>ספק / תיאור</label>
+            <input id="e-vendor" required placeholder="שם ספק או פירוט" />
           </div>
           <div class="field">
-            <label>תקציב מתוכנן (₪)</label>
+            <label>סכום מתוכנן (₪)</label>
             <input id="e-planned" type="number" min="0" required placeholder="0" />
           </div>
           <div class="field">
-            <label>ביצוע בפועל (₪)</label>
+            <label>סכום בפועל (₪)</label>
             <input id="e-actual" type="number" min="0" required placeholder="0" />
           </div>
           <div class="field">
-            <label>סטטוס</label>
+            <label>סטטוס תשלום</label>
             <select id="e-status">
               <option>ממתין</option>
               <option>שולם</option>
@@ -593,12 +619,12 @@
         </form>
 
         <div class="card-header">
-          <h2>מעקב תקציב מול ביצוע לפי בניין</h2>
-          <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
-            <select id="e-filter-building" class="filter-select" onchange="renderExpenses()">
+          <h2>מעקב תקציב מול ביצוע</h2>
+          <div class="filter-row">
+            <select id="exp-filter-building" class="filter-select" onchange="renderExpenses()">
               <option value="">כל הבניינים</option>
             </select>
-            <input id="e-filter-search" class="search-bar" placeholder="חיפוש בניין, קטגוריה או ספק..." oninput="renderExpenses()" />
+            <input id="exp-filter-search" class="search-bar" placeholder="חיפוש קטגוריה או ספק..." oninput="renderExpenses()" />
           </div>
         </div>
         <div class="table-wrap">
@@ -608,7 +634,7 @@
                 <th>תאריך</th>
                 <th>בניין</th>
                 <th>קטגוריה</th>
-                <th>ספק / פירוט</th>
+                <th>ספק / תיאור</th>
                 <th>מתוכנן</th>
                 <th>בפועל</th>
                 <th>הפרש</th>
@@ -765,7 +791,7 @@
         <form class="form-grid" onsubmit="addCheck(event)">
           <div class="field">
             <label>בניין</label>
-            <input id="c-building" required placeholder="למשל: אבן גבירול 45" />
+            <input id="c-building" list="buildings-datalist" required placeholder="למשל: אבן גבירול 45" />
           </div>
           <div class="field">
             <label>מערכת / אזור</label>
@@ -861,12 +887,22 @@
         {
           id: 2,
           date: '2026-12-05',
+          building: 'אבן גבירול 45, תל אביב',
+          category: 'גינון',
+          vendor: 'נוף ירוק אחזקות',
+          planned: 1200,
+          actual: 1350,
+          status: 'ממתין'
+        },
+        {
+          id: 3,
+          date: '2026-12-10',
           building: 'רוטשילד 18, תל אביב',
           category: 'משאבות',
           vendor: 'הידרו-טק מערכות',
           planned: 2000,
           actual: 1850,
-          status: 'ממתין'
+          status: 'שולם'
         }
       ],
       leads: [
@@ -944,9 +980,13 @@
     }
 
     function statusBadge(status) {
-      if (status === 'תקין' || status === 'נסגר' || status === 'שולם') return `<span class="badge badge-ok">${status}</span>`;
+      if (status === 'תקין' || status === 'נסגר' || status === 'שולם') {
+        return `<span class="badge badge-ok">${status}</span>`;
+      }
       if (status === 'דחוף') return `<span class="badge badge-urgent">${status}</span>`;
-      if (status === 'לטיפול' || status === 'הצעת מחיר נשלחה' || status === 'פגישה נקבעה' || status === 'ממתין') return `<span class="badge badge-warn">${status}</span>`;
+      if (status === 'לטיפול' || status === 'הצעת מחיר נשלחה' || status === 'פגישה נקבעה' || status === 'ממתין') {
+        return `<span class="badge badge-warn">${status}</span>`;
+      }
       return `<span class="badge badge-info">${status}</span>`;
     }
 
@@ -957,35 +997,42 @@
       btn.classList.add('active');
     }
 
-    function syncBuildingOptions() {
+    function syncBuildingSelectors() {
+      const datalist = document.getElementById('buildings-datalist');
+      datalist.innerHTML = data.buildings.map(b => `<option value="${b.name}"></option>`).join('');
+
+      const filterSelect = document.getElementById('exp-filter-building');
+      const currentVal = filterSelect.value;
       const names = [...new Set([
         ...data.buildings.map(b => b.name),
         ...data.expenses.map(e => e.building)
       ])];
-      document.getElementById('buildings-list').innerHTML = names.map(n => `<option value="${n}"></option>`).join('');
-      const sel = document.getElementById('e-filter-building');
-      const prev = sel.value;
-      sel.innerHTML = '<option value="">כל הבניינים</option>' + names.map(n => `<option value="${n}">${n}</option>`).join('');
-      if (names.includes(prev)) sel.value = prev;
+      filterSelect.innerHTML = '<option value="">כל הבניינים</option>' +
+        names.map(n => `<option value="${n}">${n}</option>`).join('');
+      if (names.includes(currentVal)) filterSelect.value = currentVal;
     }
 
     function renderDashboard() {
       const totalBudget = data.buildings.reduce((sum, b) => sum + Number(b.budget || 0), 0);
       const totalFee = Math.round(totalBudget * 0.3);
-      const openLeads = data.leads.filter(l => l.stage !== 'נסגר' && l.stage !== 'לא רלוונטי').length;
+      const totalActualExpenses = data.expenses.reduce((sum, e) => sum + Number(e.actual || 0), 0);
       const urgentChecks = data.checks.filter(c => c.status === 'דחוף' || c.status === 'לטיפול').length;
 
       document.getElementById('kpi-buildings').textContent = data.buildings.length;
       document.getElementById('kpi-budget').textContent = formatNIS(totalBudget);
       document.getElementById('kpi-fee').textContent = formatNIS(totalFee);
-      document.getElementById('kpi-leads').textContent = openLeads;
+      document.getElementById('kpi-actual-expenses').textContent = formatNIS(totalActualExpenses);
       document.getElementById('kpi-urgent').textContent = urgentChecks;
 
       const bBody = document.getElementById('dashboard-buildings-body');
       bBody.innerHTML = data.buildings.length ? data.buildings.map(b => {
         const fee = Math.round(b.budget * 0.3);
         const ops = b.budget - fee;
-        const spent = data.expenses.filter(e => e.building === b.name).reduce((s, e) => s + Number(e.actual || 0), 0);
+        const spent = data.expenses
+          .filter(e => e.building === b.name)
+          .reduce((s, e) => s + Number(e.actual || 0), 0);
+        const remaining = ops - spent;
+        const remClass = remaining < 0 ? 'text-danger' : 'text-success';
         return `<tr>
           <td><strong>${b.name}</strong></td>
           <td>${b.contact || '-'}</td>
@@ -993,8 +1040,9 @@
           <td>${formatNIS(fee)}</td>
           <td>${formatNIS(ops)}</td>
           <td>${formatNIS(spent)}</td>
+          <td class="${remClass}">${formatNIS(remaining)}</td>
         </tr>`;
-      }).join('') : `<tr><td colspan="6" class="empty-state">אין בניינים פעילים עדיין</td></tr>`;
+      }).join('') : `<tr><td colspan="7" class="empty-state">אין בניינים פעילים עדיין</td></tr>`;
 
       const openChecks = data.checks.filter(c => c.status !== 'תקין');
       const cBody = document.getElementById('dashboard-checks-body');
@@ -1023,16 +1071,32 @@
     }
 
     function renderExpenses() {
-      const bFilter = document.getElementById('e-filter-building').value;
-      const q = (document.getElementById('e-filter-search').value || '').trim().toLowerCase();
-      const rows = data.expenses.filter(e =>
-        (!bFilter || e.building === bFilter) &&
-        (!q || e.building.toLowerCase().includes(q) || e.category.toLowerCase().includes(q) || (e.vendor || '').toLowerCase().includes(q))
-      );
+      const bFilter = document.getElementById('exp-filter-building').value;
+      const q = (document.getElementById('exp-filter-search').value || '').trim().toLowerCase();
+
+      const rows = data.expenses.filter(e => {
+        const matchBuilding = !bFilter || e.building === bFilter;
+        const matchQuery = !q ||
+          e.category.toLowerCase().includes(q) ||
+          (e.vendor || '').toLowerCase().includes(q) ||
+          e.building.toLowerCase().includes(q);
+        return matchBuilding && matchQuery;
+      });
+
+      const sumPlanned = rows.reduce((s, e) => s + Number(e.planned || 0), 0);
+      const sumActual = rows.reduce((s, e) => s + Number(e.actual || 0), 0);
+      const diff = sumPlanned - sumActual;
+
+      document.getElementById('exp-kpi-planned').textContent = formatNIS(sumPlanned);
+      document.getElementById('exp-kpi-actual').textContent = formatNIS(sumActual);
+      document.getElementById('exp-kpi-diff').textContent = formatNIS(diff);
+      const diffCard = document.getElementById('exp-kpi-diff-card');
+      diffCard.className = 'kpi-card ' + (diff < 0 ? 'red' : 'green');
+
       const body = document.getElementById('expenses-body');
       body.innerHTML = rows.length ? rows.map(e => {
-        const diff = Number(e.planned || 0) - Number(e.actual || 0);
-        const cls = diff < 0 ? 'text-bad' : (diff > 0 ? 'text-ok' : '');
+        const rowDiff = Number(e.planned || 0) - Number(e.actual || 0);
+        const diffClass = rowDiff < 0 ? 'text-danger' : (rowDiff > 0 ? 'text-success' : '');
         return `<tr>
           <td>${e.date}</td>
           <td><strong>${e.building}</strong></td>
@@ -1040,14 +1104,14 @@
           <td>${e.vendor || '-'}</td>
           <td>${formatNIS(e.planned)}</td>
           <td>${formatNIS(e.actual)}</td>
-          <td class="${cls}">${formatNIS(diff)}</td>
+          <td class="${diffClass}">${formatNIS(rowDiff)}</td>
           <td>${statusBadge(e.status)}</td>
           <td>
             <button class="btn btn-outline btn-sm" onclick="toggleExpenseStatus(${e.id})">שנה סטטוס</button>
             <button class="btn btn-danger btn-sm" onclick="deleteItem('expenses', ${e.id})">מחק</button>
           </td>
         </tr>`;
-      }).join('') : `<tr><td colspan="9" class="empty-state">לא נמצאו שורות תקציב</td></tr>`;
+      }).join('') : `<tr><td colspan="9" class="empty-state">לא נמצאו הוצאות תואמות</td></tr>`;
     }
 
     function renderLeads(filter = '') {
@@ -1098,7 +1162,7 @@
     }
 
     function renderAll() {
-      syncBuildingOptions();
+      syncBuildingSelectors();
       renderDashboard();
       renderBuildings();
       renderExpenses();
@@ -1240,22 +1304,22 @@
 
     function exportCSV() {
       const lines = [
-        ['סוג', 'שם/כתובת', 'איש קשר/אזור/קטגוריה', 'טלפון/תאריך/ספק', 'סטטוס/תקציב/מתוכנן', 'הערות/דמי ניהול 30%/בפועל'].join(',')
+        ['סוג', 'שם/כתובת', 'קטגוריה/איש קשר/אזור', 'ספק/טלפון/תאריך', 'מתוכנן/תקציב/סטטוס', 'בפועל/דמי ניהול/הערות', 'סטטוס תשלום/הפרש'].join(',')
       ];
       data.buildings.forEach(b => {
-        lines.push(['בניין', b.name, b.contact, b.phone, b.budget, Math.round(b.budget * 0.3)].map(v => `"${String(v || '').replace(/"/g, '""')}"`).join(','));
+        lines.push(['בניין', b.name, b.contact, b.phone, b.budget, Math.round(b.budget * 0.3), ''].map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(','));
       });
       data.expenses.forEach(e => {
-        lines.push(['תקציב', e.building, e.category, `${e.vendor} (${e.date})`, e.planned, e.actual].map(v => `"${String(v || '').replace(/"/g, '""')}"`).join(','));
+        lines.push(['הוצאה', e.building, e.category, `${e.vendor} (${e.date})`, e.planned, e.actual, e.status].map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(','));
       });
       data.leads.forEach(l => {
-        lines.push(['ליד', l.address, l.contact, l.phone, l.stage, l.notes].map(v => `"${String(v || '').replace(/"/g, '""')}"`).join(','));
+        lines.push(['ליד', l.address, l.contact, l.phone, l.stage, l.notes, ''].map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(','));
       });
       data.vendors.forEach(v => {
-        lines.push(['ספק', v.name, v.category, v.phone, v.insurance, v.buildings].map(x => `"${String(x || '').replace(/"/g, '""')}"`).join(','));
+        lines.push(['ספק', v.name, v.category, v.phone, v.insurance, v.buildings, ''].map(x => `"${String(x ?? '').replace(/"/g, '""')}"`).join(','));
       });
       data.checks.forEach(c => {
-        lines.push(['בדיקה', c.building, c.area, c.date, c.status, c.item].map(x => `"${String(x || '').replace(/"/g, '""')}"`).join(','));
+        lines.push(['בדיקה', c.building, c.area, c.date, c.status, c.item, ''].map(x => `"${String(x ?? '').replace(/"/g, '""')}"`).join(','));
       });
       downloadFile('\uFEFF' + lines.join('\n'), 'lighthouse-export.csv', 'text/csv;charset=utf-8;');
     }
