@@ -4,1180 +4,1270 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>לייטהאוס — ניהול ואחזקת מבנים</title>
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts: Inter & Heebo for crisp RTL Hebrew typography -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <!-- Lucide Icons -->
-  <script src="https://unpkg.com/lucide@latest"></script>
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Heebo', 'Inter', 'sans-serif'],
-          },
-          colors: {
-            navy: {
-              950: '#081224',
-              900: '#0f203d',
-              800: '#173059',
-              700: '#214275',
-            },
-            gold: {
-              600: '#a67c2e',
-              500: '#c5973b',
-              400: '#d8b05a',
-              100: '#f9f3e3',
-            },
-            slateWarm: {
-              50: '#f8f7f4',
-              100: '#f1efe9',
-              200: '#e3dfd5',
-              600: '#5a6270',
-              700: '#424954',
-            }
-          }
-        }
-      }
-    };
-  </script>
+  <meta name="theme-color" content="#0f172a" />
   <style>
-    /* Custom scrollbar & subtle architectural styling */
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --primary: #0f172a;
+      --primary-light: #1e293b;
+      --accent: #0284c7;
+      --accent-hover: #0369a1;
+      --success: #16a34a;
+      --warning: #d97706;
+      --danger: #dc2626;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --radius: 12px;
+      --shadow: 0 4px 6px -1px rgba(15, 23, 42, 0.08), 0 2px 4px -2px rgba(15, 23, 42, 0.05);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
     body {
-      background-color: #f8f7f4;
-      color: #0f203d;
-      -webkit-font-smoothing: antialiased;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
     }
-    .glass-header {
-      backdrop-filter: blur(12px);
-      background-color: rgba(255, 255, 255, 0.9);
+
+    header {
+      background: var(--primary);
+      color: #fff;
+      padding: 1rem 1.25rem;
+      box-shadow: var(--shadow);
+      position: sticky;
+      top: 0;
+      z-index: 50;
     }
-    .drawer-backdrop {
-      background-color: rgba(8, 18, 36, 0.45);
-      backdrop-filter: blur(3px);
+
+    .header-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
     }
-    /* Hide scrollbar on horizontal mobile pills while keeping scroll */
-    .no-scrollbar::-webkit-scrollbar { display: none; }
-    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      background: var(--accent);
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      font-size: 1.25rem;
+      font-weight: bold;
+    }
+
+    .brand h1 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
+    .brand span {
+      font-size: 0.8rem;
+      color: #94a3b8;
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 8px;
+      padding: 0.5rem 0.9rem;
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.1s;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+    }
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-secondary {
+      background: var(--primary-light);
+      color: #fff;
+      border: 1px solid #334155;
+    }
+    .btn-secondary:hover {
+      background: #334155;
+    }
+
+    .btn-outline {
+      background: #fff;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-outline:hover {
+      background: var(--surface-alt);
+    }
+
+    .btn-danger {
+      background: #fee2e2;
+      color: var(--danger);
+    }
+    .btn-danger:hover {
+      background: #fecaca;
+    }
+
+    .btn-sm {
+      padding: 0.3rem 0.6rem;
+      font-size: 0.78rem;
+    }
+
+    nav.tabs {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 1rem;
+      overflow-x: auto;
+    }
+
+    .tabs-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      gap: 0.25rem;
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      border-bottom: 3px solid transparent;
+      padding: 0.9rem 1.1rem;
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: color 0.15s, border-color 0.15s;
+    }
+
+    .tab-btn:hover {
+      color: var(--text);
+    }
+
+    .tab-btn.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+    }
+
+    main {
+      max-width: 1280px;
+      width: 100%;
+      margin: 1.5rem auto;
+      padding: 0 1rem;
+      flex: 1;
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      padding: 1.25rem;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      border-right: 4px solid var(--accent);
+    }
+
+    .kpi-card.green { border-right-color: var(--success); }
+    .kpi-card.orange { border-right-color: var(--warning); }
+    .kpi-card.red { border-right-color: var(--danger); }
+
+    .kpi-label {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 0.4rem;
+    }
+
+    .kpi-value {
+      font-size: 1.55rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 1.25rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+
+    .card-header h2 {
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      align-items: center;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 0.75rem;
+      align-items: end;
+      background: var(--surface-alt);
+      padding: 1rem;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      margin-bottom: 1rem;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+    }
+
+    .field label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .field input,
+    .field select {
+      padding: 0.5rem 0.65rem;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      background: #fff;
+      color: var(--text);
+    }
+
+    .field input:focus,
+    .field select:focus {
+      outline: 2px solid var(--accent);
+      border-color: transparent;
+    }
+
+    .search-bar,
+    .filter-select {
+      padding: 0.5rem 0.75rem;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      background: #fff;
+    }
+
+    .search-bar {
+      width: 100%;
+      max-width: 280px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 720px;
+      font-size: 0.9rem;
+    }
+
+    thead {
+      background: var(--surface-alt);
+    }
+
+    th, td {
+      text-align: right;
+      padding: 0.75rem 0.65rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      font-weight: 700;
+      color: var(--muted);
+      font-size: 0.82rem;
+    }
+
+    tbody tr:hover {
+      background: #f8fafc;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+
+    .badge-ok { background: #dcfce7; color: #166534; }
+    .badge-warn { background: #fef3c7; color: #92400e; }
+    .badge-urgent { background: #fee2e2; color: #991b1b; }
+    .badge-info { background: #e0f2fe; color: #075985; }
+
+    .text-success { color: var(--success); font-weight: 700; }
+    .text-danger { color: var(--danger); font-weight: 700; }
+
+    .link-btn {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .link-btn:hover {
+      text-decoration: underline;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 2rem;
+      color: var(--muted);
+    }
+
+    footer {
+      text-align: center;
+      padding: 1rem;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    @media (max-width: 640px) {
+      .header-inner {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .kpi-value {
+        font-size: 1.35rem;
+      }
+    }
   </style>
 </head>
-<body class="min-h-screen flex flex-col pb-20 lg:pb-0">
+<body>
 
-  <!-- Toast Notification Banner (no alert/confirm) -->
-  <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 hidden transition-all duration-300">
-    <div id="toast-inner" class="flex items-center gap-2.5 px-4 py-2.5 rounded-2xl shadow-lg border text-sm font-medium bg-navy-900 text-white border-gold-500/40">
-      <i data-lucide="check-circle-2" class="w-4 h-4 text-gold-400"></i>
-      <span id="toast-text"></span>
-    </div>
-  </div>
-
-  <!-- Top Navigation Bar -->
-  <header class="sticky top-0 z-30 glass-header border-b border-slateWarm-200">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
-      <!-- Brand Identity -->
-      <div class="flex items-center gap-3 min-w-0">
-        <div class="w-10 h-10 rounded-xl bg-navy-900 flex items-center justify-center shadow-sm border border-gold-500/30 shrink-0">
-          <i data-lucide="building-2" class="w-5 h-5 text-gold-400"></i>
-        </div>
-        <div class="min-w-0">
-          <div class="flex items-center gap-2">
-            <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-navy-900 truncate">לייטהאוס</h1>
-            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-gold-100 text-gold-600 border border-gold-500/20">
-              תל אביב
-            </span>
-          </div>
-          <p class="text-[11px] text-slateWarm-600 truncate">ניהול ואחזקת מבנים · מודל 30%</p>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon">ל</div>
+        <div>
+          <h1>לייטהאוס</h1>
+          <span>מערכת ניהול ואחזקת מבנים</span>
         </div>
       </div>
-
-      <!-- Desktop Tabs -->
-      <nav class="hidden lg:flex items-center gap-1 bg-slateWarm-100 p-1 rounded-2xl border border-slateWarm-200" aria-label="ניווט ראשי">
-        <button data-tab="dashboard" class="nav-btn flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-semibold transition-all">
-          <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
-          לוח בקרה
-        </button>
-        <button data-tab="buildings" class="nav-btn flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-semibold transition-all">
-          <i data-lucide="building" class="w-4 h-4"></i>
-          בניינים פעילים
-        </button>
-        <button data-tab="leads" class="nav-btn flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-semibold transition-all">
-          <i data-lucide="magnet" class="w-4 h-4"></i>
-          לידים וגיוס
-        </button>
-        <button data-tab="vendors" class="nav-btn flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-semibold transition-all">
-          <i data-lucide="wrench" class="w-4 h-4"></i>
-          מאגר ספקים
-        </button>
-        <button data-tab="inspections" class="nav-btn flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-semibold transition-all">
-          <i data-lucide="clipboard-check" class="w-4 h-4"></i>
-          נקודות לבדיקה
-        </button>
-      </nav>
-
-      <!-- Global Actions: Backup & Reset -->
-      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-        <button onclick="openBackupModal()" class="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white hover:bg-slateWarm-100 text-navy-900 border border-slateWarm-200 transition shadow-2xs" title="ייצוא / ייבוא גיבוי">
-          <i data-lucide="database" class="w-4 h-4 text-gold-600"></i>
-          <span class="hidden sm:inline">גיבוי / שיטס</span>
-        </button>
-        <button onclick="requestResetSampleData()" class="p-2 rounded-xl text-slateWarm-600 hover:text-red-600 hover:bg-red-50 border border-transparent hover:border-red-200 transition" title="איפוס נתוני דוגמה">
-          <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
-        </button>
+      <div class="header-actions">
+        <button class="btn btn-secondary" onclick="exportJSON()">ייצוא גיבוי (JSON)</button>
+        <label class="btn btn-secondary" style="cursor:pointer;">
+          ייבוא גיבוי
+          <input type="file" accept=".json" style="display:none;" onchange="importJSON(event)" />
+        </label>
+        <button class="btn btn-primary" onclick="exportCSV()">ייצוא ל-CSV (Sheets)</button>
       </div>
     </div>
   </header>
 
-  <!-- Main Content Container -->
-  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+  <nav class="tabs">
+    <div class="tabs-inner">
+      <button class="tab-btn active" onclick="switchTab('dashboard', this)">לוח בקרה</button>
+      <button class="tab-btn" onclick="switchTab('buildings', this)">בניינים פעילים</button>
+      <button class="tab-btn" onclick="switchTab('expenses', this)">תקציב והוצאות</button>
+      <button class="tab-btn" onclick="switchTab('leads', this)">לידים וגיוס</button>
+      <button class="tab-btn" onclick="switchTab('vendors', this)">מאגר ספקים</button>
+      <button class="tab-btn" onclick="switchTab('checks', this)">נקודות לבדיקה</button>
+    </div>
+  </nav>
 
-    <!-- ==================== TAB 1: DASHBOARD ==================== -->
-    <section id="tab-dashboard" class="tab-content space-y-6">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h2 class="text-xl sm:text-2xl font-extrabold text-navy-900">לוח בקרה — לייטהאוס</h2>
-          <p class="text-sm text-slateWarm-600">תמונת מצב מרכזית לכל המבנים, התקציבים, הלידים והבדיקות בשטח</p>
+  <main>
+    <!-- לוח בקרה -->
+    <section id="tab-dashboard" class="tab-panel active">
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">בניינים פעילים</div>
+          <div class="kpi-value" id="kpi-buildings">0</div>
         </div>
-        <div class="relative w-full sm:w-72">
-          <i data-lucide="search" class="w-4 h-4 text-slateWarm-600 absolute right-3.5 top-1/2 -translate-y-1/2"></i>
-          <input id="global-search" type="text" oninput="renderDashboard()" placeholder="חיפוש מהיר (בניין, ספק, ליד...)"
-            class="w-full pr-10 pl-4 py-2.5 rounded-xl bg-white border border-slateWarm-200 text-sm focus:outline-none focus:ring-2 focus:ring-gold-500/40 focus:border-gold-500" />
+        <div class="kpi-card green">
+          <div class="kpi-label">תקציב חודשי מנוהל</div>
+          <div class="kpi-value" id="kpi-budget">₪0</div>
+        </div>
+        <div class="kpi-card green">
+          <div class="kpi-label">דמי ניהול חודשיים (30%)</div>
+          <div class="kpi-value" id="kpi-fee">₪0</div>
+        </div>
+        <div class="kpi-card orange">
+          <div class="kpi-label">הוצאות בפועל שנרשמו</div>
+          <div class="kpi-value" id="kpi-actual-expenses">₪0</div>
+        </div>
+        <div class="kpi-card red">
+          <div class="kpi-label">בדיקות דחופות / לטיפול</div>
+          <div class="kpi-value" id="kpi-urgent">0</div>
         </div>
       </div>
 
-      <!-- KPI Cards -->
-      <div id="kpi-grid" class="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4"></div>
-
-      <!-- Dashboard Grid -->
-      <div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
-        <!-- Active Buildings Summary -->
-        <div class="xl:col-span-2 bg-white rounded-2xl border border-slateWarm-200 shadow-xs overflow-hidden">
-          <div class="px-5 py-4 border-b border-slateWarm-100 flex items-center justify-between">
-            <div class="flex items-center gap-2">
-              <i data-lucide="building-2" class="w-4 h-4 text-gold-600"></i>
-              <h3 class="font-bold text-navy-900">סיכום בניינים ותקציבים</h3>
-            </div>
-            <button onclick="switchTab('buildings')" class="text-xs font-semibold text-gold-600 hover:underline">לכל הבניינים ←</button>
-          </div>
-          <div class="overflow-x-auto">
-            <table class="w-full text-right text-sm">
-              <thead class="bg-slateWarm-50 text-slateWarm-600 text-xs border-b border-slateWarm-200">
-                <tr>
-                  <th class="py-3 px-4 font-semibold">בניין</th>
-                  <th class="py-3 px-4 font-semibold">דירות</th>
-                  <th class="py-3 px-4 font-semibold">תקציב חודשי</th>
-                  <th class="py-3 px-4 font-semibold">דמי ניהול (30%)</th>
-                  <th class="py-3 px-4 font-semibold">בדיקות פתוחות</th>
-                </tr>
-              </thead>
-              <tbody id="dash-buildings-body" class="divide-y divide-slateWarm-100"></tbody>
-            </table>
-          </div>
+      <div class="card">
+        <div class="card-header">
+          <h2>סיכום תקציבים, דמי ניהול (30%) והוצאות בפועל לפי בניין</h2>
         </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>כתובת הבניין</th>
+                <th>נציג ועד</th>
+                <th>תקציב חודשי</th>
+                <th>דמי ניהול (30%)</th>
+                <th>יתרה לתפעול (70%)</th>
+                <th>הוצאות בפועל</th>
+                <th>נותר בתקציב תפעול</th>
+              </tr>
+            </thead>
+            <tbody id="dashboard-buildings-body"></tbody>
+          </table>
+        </div>
+      </div>
 
-        <!-- Urgent Inspections & Pipeline Snapshot -->
-        <div class="space-y-6">
-          <div class="bg-white rounded-2xl border border-slateWarm-200 shadow-xs p-5">
-            <div class="flex items-center justify-between mb-4">
-              <div class="flex items-center gap-2">
-                <i data-lucide="alert-triangle" class="w-4 h-4 text-red-600"></i>
-                <h3 class="font-bold text-navy-900">נקודות דחופות וליטיפול</h3>
-              </div>
-              <button onclick="switchTab('inspections')" class="text-xs font-semibold text-gold-600 hover:underline">צ'ק-ליסט</button>
-            </div>
-            <div id="dash-urgent-list" class="space-y-2.5"></div>
-          </div>
-
-          <div class="bg-navy-900 text-white rounded-2xl p-5 shadow-sm border border-gold-500/20">
-            <div class="flex items-center justify-between mb-3">
-              <span class="text-xs font-semibold uppercase tracking-wider text-gold-400">מעבר מהיר לדרייב</span>
-              <i data-lucide="folder-git-2" class="w-4 h-4 text-gold-400"></i>
-            </div>
-            <p class="text-sm text-slate-200 leading-relaxed mb-4">
-              הנתונים נשמרים מקומית בדפדפן שלך. לייצוא ל-Google Sheets ב־<span class="font-mono text-xs text-gold-400">bretonn100@gmail.com</span> לחץ על ייצוא CSV או JSON.
-            </p>
-            <div class="flex gap-2">
-              <button onclick="exportCSV('buildings')" class="flex-1 py-2 px-3 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold transition">
-                CSV בניינים
-              </button>
-              <button onclick="exportJSON()" class="flex-1 py-2 px-3 rounded-xl bg-gold-500 hover:bg-gold-400 text-navy-950 text-xs font-bold transition">
-                גיבוי JSON
-              </button>
-            </div>
-          </div>
+      <div class="card">
+        <div class="card-header">
+          <h2>משימות ובדיקות שדורשות טיפול</h2>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>בניין</th>
+                <th>מערכת / אזור</th>
+                <th>מה לבדוק</th>
+                <th>תאריך אחרון</th>
+                <th>סטטוס</th>
+              </tr>
+            </thead>
+            <tbody id="dashboard-checks-body"></tbody>
+          </table>
         </div>
       </div>
     </section>
 
-    <!-- ==================== TAB 2: BUILDINGS ==================== -->
-    <section id="tab-buildings" class="tab-content hidden space-y-6">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h2 class="text-xl sm:text-2xl font-extrabold text-navy-900">בניינים פעילים</h2>
-          <p class="text-sm text-slateWarm-600">כרטיסי בניין, חישוב דמי ניהול 30%, ספקים משויכים וקישורי תיקיות</p>
+    <!-- בניינים פעילים -->
+    <section id="tab-buildings" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <h2>הוספת בניין פעיל</h2>
         </div>
-        <button onclick="openBuildingModal()" class="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-sm font-bold shadow-sm transition">
-          <i data-lucide="plus" class="w-4 h-4 text-gold-400"></i>
-          הוספת בניין
-        </button>
+        <form class="form-grid" onsubmit="addBuilding(event)">
+          <div class="field">
+            <label>שם / כתובת בניין</label>
+            <input id="b-name" required placeholder="למשל: אבן גבירול 45" />
+          </div>
+          <div class="field">
+            <label>נציג ועד</label>
+            <input id="b-contact" placeholder="שם מלא" />
+          </div>
+          <div class="field">
+            <label>טלפון</label>
+            <input id="b-phone" placeholder="050-0000000" />
+          </div>
+          <div class="field">
+            <label>תקציב חודשי (₪)</label>
+            <input id="b-budget" type="number" min="0" required placeholder="10000" />
+          </div>
+          <div class="field">
+            <label>קישור לתיקיית Drive</label>
+            <input id="b-link" type="url" placeholder="https://drive.google.com/..." />
+          </div>
+          <button type="submit" class="btn btn-primary">הוסף בניין</button>
+        </form>
+
+        <div class="card-header">
+          <h2>רשימת בניינים פעילים</h2>
+          <input class="search-bar" placeholder="חיפוש בניין..." oninput="renderBuildings(this.value)" />
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>בניין</th>
+                <th>נציג ועד</th>
+                <th>טלפון</th>
+                <th>תקציב חודשי</th>
+                <th>דמי ניהול (30%)</th>
+                <th>תיקיית Drive</th>
+                <th>פעולה</th>
+              </tr>
+            </thead>
+            <tbody id="buildings-body"></tbody>
+          </table>
+        </div>
       </div>
-      <div id="buildings-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5"></div>
     </section>
 
-    <!-- ==================== TAB 3: LEADS CRM ==================== -->
-    <section id="tab-leads" class="tab-content hidden space-y-6">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h2 class="text-xl sm:text-2xl font-extrabold text-navy-900">לידים וגיוס בניינים</h2>
-          <p class="text-sm text-slateWarm-600">משפך גיוס מפרסום, מעקב פגישות והמרה ישירה לבניין פעיל</p>
+    <!-- תקציב והוצאות -->
+    <section id="tab-expenses" class="tab-panel">
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">סה"כ מתוכנן (בתצוגה)</div>
+          <div class="kpi-value" id="exp-kpi-planned">₪0</div>
         </div>
-        <div class="flex flex-wrap items-center gap-2">
-          <select id="leads-source-filter" onchange="renderLeads()" class="px-3 py-2.5 rounded-xl bg-white border border-slateWarm-200 text-sm font-medium">
-            <option value="ALL">כל מקורות הפרסום</option>
-            <option value="פייסבוק / אינסטגרם">פייסבוק / אינסטגרם</option>
-            <option value="גוגל / מיניסייט">גוגל / מיניסייט</option>
-            <option value="המלצת ועד / שכן">המלצת ועד / שכן</option>
-            <option value="סיור שטח">סיור שטח</option>
-          </select>
-          <button onclick="openLeadModal()" class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-sm font-bold shadow-sm transition">
-            <i data-lucide="plus" class="w-4 h-4 text-gold-400"></i>
-            ליד חדש
-          </button>
+        <div class="kpi-card orange">
+          <div class="kpi-label">סה"כ בפועל (בתצוגה)</div>
+          <div class="kpi-value" id="exp-kpi-actual">₪0</div>
+        </div>
+        <div class="kpi-card green" id="exp-kpi-diff-card">
+          <div class="kpi-label">הפרש (מתוכנן פחות בפועל)</div>
+          <div class="kpi-value" id="exp-kpi-diff">₪0</div>
         </div>
       </div>
-      <div id="leads-pipeline" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4"></div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2>רישום הוצאה / תקציב מול ביצוע</h2>
+        </div>
+        <form class="form-grid" onsubmit="addExpense(event)">
+          <div class="field">
+            <label>תאריך</label>
+            <input id="e-date" type="date" required />
+          </div>
+          <div class="field">
+            <label>בניין</label>
+            <input id="e-building" list="buildings-datalist" required placeholder="בחר או הקלד בניין" />
+            <datalist id="buildings-datalist"></datalist>
+          </div>
+          <div class="field">
+            <label>קטגוריה</label>
+            <select id="e-category">
+              <option>ניקיון</option>
+              <option>גינון</option>
+              <option>משאבות</option>
+              <option>גנרטורים</option>
+              <option>כיבוי אש</option>
+              <option>מעליות</option>
+              <option>ביטוח</option>
+              <option>חשמל ומים</option>
+              <option>תיקון / תחזוקה</option>
+              <option>אחר</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>ספק / תיאור</label>
+            <input id="e-vendor" required placeholder="שם ספק או פירוט" />
+          </div>
+          <div class="field">
+            <label>סכום מתוכנן (₪)</label>
+            <input id="e-planned" type="number" min="0" required placeholder="0" />
+          </div>
+          <div class="field">
+            <label>סכום בפועל (₪)</label>
+            <input id="e-actual" type="number" min="0" required placeholder="0" />
+          </div>
+          <div class="field">
+            <label>סטטוס תשלום</label>
+            <select id="e-status">
+              <option>ממתין</option>
+              <option>שולם</option>
+            </select>
+          </div>
+          <button type="submit" class="btn btn-primary">הוסף שורה</button>
+        </form>
+
+        <div class="card-header">
+          <h2>מעקב תקציב מול ביצוע</h2>
+          <div class="filter-row">
+            <select id="exp-filter-building" class="filter-select" onchange="renderExpenses()">
+              <option value="">כל הבניינים</option>
+            </select>
+            <input id="exp-filter-search" class="search-bar" placeholder="חיפוש קטגוריה או ספק..." oninput="renderExpenses()" />
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>תאריך</th>
+                <th>בניין</th>
+                <th>קטגוריה</th>
+                <th>ספק / תיאור</th>
+                <th>מתוכנן</th>
+                <th>בפועל</th>
+                <th>הפרש</th>
+                <th>סטטוס</th>
+                <th>פעולה</th>
+              </tr>
+            </thead>
+            <tbody id="expenses-body"></tbody>
+          </table>
+        </div>
+      </div>
     </section>
 
-    <!-- ==================== TAB 4: VENDORS ==================== -->
-    <section id="tab-vendors" class="tab-content hidden space-y-6">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h2 class="text-xl sm:text-2xl font-extrabold text-navy-900">מאגר ספקים ואנשי מקצוע</h2>
-          <p class="text-sm text-slateWarm-600">גינון, ניקיון, משאבות, גנרטורים, כיבוי אש וביטוח — כולל תוקף ביטוח ושיוך לבניינים</p>
+    <!-- לידים וגיוס -->
+    <section id="tab-leads" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <h2>הוספת ליד חדש</h2>
         </div>
-        <div class="flex flex-wrap items-center gap-2">
-          <select id="vendors-category-filter" onchange="renderVendors()" class="px-3 py-2.5 rounded-xl bg-white border border-slateWarm-200 text-sm font-medium">
-            <option value="ALL">כל התחומים</option>
-            <option value="גינון">גינון</option>
-            <option value="ניקיון">ניקיון</option>
-            <option value="משאבות">משאבות</option>
-            <option value="גנרטורים">גנרטורים</option>
-            <option value="כיבוי אש">כיבוי אש</option>
-            <option value="ביטוח">ביטוח</option>
-          </select>
-          <button onclick="openVendorModal()" class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-sm font-bold shadow-sm transition">
-            <i data-lucide="plus" class="w-4 h-4 text-gold-400"></i>
-            הוספת ספק
-          </button>
+        <form class="form-grid" onsubmit="addLead(event)">
+          <div class="field">
+            <label>כתובת הבניין</label>
+            <input id="l-address" required placeholder="למשל: דיזנגוף 120" />
+          </div>
+          <div class="field">
+            <label>איש קשר</label>
+            <input id="l-contact" placeholder="שם" />
+          </div>
+          <div class="field">
+            <label>טלפון</label>
+            <input id="l-phone" placeholder="052-0000000" />
+          </div>
+          <div class="field">
+            <label>מקור פנייה</label>
+            <select id="l-source">
+              <option>פייסבוק / אינסטגרם</option>
+              <option>גוגל</option>
+              <option>המלצה</option>
+              <option>שלט / פנייה יזומה</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>שלב במשפך</label>
+            <select id="l-stage">
+              <option>פנייה חדשה</option>
+              <option>פגישה נקבעה</option>
+              <option>הצעת מחיר נשלחה</option>
+              <option>נסגר</option>
+              <option>לא רלוונטי</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>הערות</label>
+            <input id="l-notes" placeholder="פרטים נוספים" />
+          </div>
+          <button type="submit" class="btn btn-primary">הוסף ליד</button>
+        </form>
+
+        <div class="card-header">
+          <h2>סטטוס לידים וגיוס</h2>
+          <input class="search-bar" placeholder="חיפוש ליד..." oninput="renderLeads(this.value)" />
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>כתובת</th>
+                <th>איש קשר</th>
+                <th>טלפון</th>
+                <th>מקור</th>
+                <th>שלב</th>
+                <th>הערות</th>
+                <th>פעולה</th>
+              </tr>
+            </thead>
+            <tbody id="leads-body"></tbody>
+          </table>
         </div>
       </div>
-      <div id="vendors-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
     </section>
 
-    <!-- ==================== TAB 5: INSPECTIONS ==================== -->
-    <section id="tab-inspections" class="tab-content hidden space-y-6">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h2 class="text-xl sm:text-2xl font-extrabold text-navy-900">נקודות לבדיקה וסיורי שטח</h2>
-          <p class="text-sm text-slateWarm-600">עדכון סטטוס מהיר מהטלפון (תקין / לטיפול / דחוף) וייצוא מסודר</p>
+    <!-- מאגר ספקים -->
+    <section id="tab-vendors" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <h2>הוספת ספק / איש מקצוע</h2>
         </div>
-        <div class="flex flex-wrap items-center gap-2">
-          <select id="insp-building-filter" onchange="renderInspections()" class="px-3 py-2.5 rounded-xl bg-white border border-slateWarm-200 text-sm font-medium"></select>
-          <select id="insp-status-filter" onchange="renderInspections()" class="px-3 py-2.5 rounded-xl bg-white border border-slateWarm-200 text-sm font-medium">
-            <option value="ALL">כל הסטטוסים</option>
-            <option value="דחוף">דחוף</option>
-            <option value="לטיפול">לטיפול</option>
-            <option value="תקין">תקין</option>
-          </select>
-          <button onclick="openInspectionModal()" class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-sm font-bold shadow-sm transition">
-            <i data-lucide="plus" class="w-4 h-4 text-gold-400"></i>
-            נקודה חדשה
-          </button>
+        <form class="form-grid" onsubmit="addVendor(event)">
+          <div class="field">
+            <label>תחום</label>
+            <select id="v-category">
+              <option>גינון</option>
+              <option>ניקיון</option>
+              <option>משאבות</option>
+              <option>גנרטורים</option>
+              <option>כיבוי אש</option>
+              <option>ביטוח</option>
+              <option>חשמל / אינסטלציה</option>
+              <option>מעליות</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>שם חברה / ספק</label>
+            <input id="v-name" required placeholder="שם הספק" />
+          </div>
+          <div class="field">
+            <label>איש קשר</label>
+            <input id="v-contact" placeholder="שם" />
+          </div>
+          <div class="field">
+            <label>טלפון</label>
+            <input id="v-phone" placeholder="054-0000000" />
+          </div>
+          <div class="field">
+            <label>תוקף ביטוח</label>
+            <input id="v-insurance" type="date" />
+          </div>
+          <div class="field">
+            <label>בניינים משויכים</label>
+            <input id="v-buildings" placeholder="אבן גבירול 45, רוטשילד 18" />
+          </div>
+          <button type="submit" class="btn btn-primary">הוסף ספק</button>
+        </form>
+
+        <div class="card-header">
+          <h2>מאגר ספקים פעילים</h2>
+          <input class="search-bar" placeholder="חיפוש לפי תחום או שם..." oninput="renderVendors(this.value)" />
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>תחום</th>
+                <th>ספק</th>
+                <th>איש קשר</th>
+                <th>טלפון</th>
+                <th>תוקף ביטוח</th>
+                <th>בניינים משויכים</th>
+                <th>פעולה</th>
+              </tr>
+            </thead>
+            <tbody id="vendors-body"></tbody>
+          </table>
         </div>
       </div>
-      <div id="inspections-list" class="space-y-3"></div>
+    </section>
+
+    <!-- נקודות לבדיקה -->
+    <section id="tab-checks" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <h2>הוספת נקודת בדיקה / משימת סיור</h2>
+        </div>
+        <form class="form-grid" onsubmit="addCheck(event)">
+          <div class="field">
+            <label>בניין</label>
+            <input id="c-building" list="buildings-datalist" required placeholder="למשל: אבן גבירול 45" />
+          </div>
+          <div class="field">
+            <label>מערכת / אזור</label>
+            <select id="c-area">
+              <option>חדר משאבות</option>
+              <option>גנרטור</option>
+              <option>לובי</option>
+              <option>חניון</option>
+              <option>כיבוי אש</option>
+              <option>גג / מרזבים</option>
+              <option>גינון</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>מה לבדוק / תקלה</label>
+            <input id="c-item" required placeholder="בדיקת לחץ / ניקיון / תאורה" />
+          </div>
+          <div class="field">
+            <label>תאריך בדיקה</label>
+            <input id="c-date" type="date" required />
+          </div>
+          <div class="field">
+            <label>סטטוס</label>
+            <select id="c-status">
+              <option>תקין</option>
+              <option>לטיפול</option>
+              <option>דחוף</option>
+            </select>
+          </div>
+          <button type="submit" class="btn btn-primary">הוסף בדיקה</button>
+        </form>
+
+        <div class="card-header">
+          <h2>רשימת נקודות לבדיקה</h2>
+          <input class="search-bar" placeholder="חיפוש בניין או מערכת..." oninput="renderChecks(this.value)" />
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>בניין</th>
+                <th>מערכת / אזור</th>
+                <th>תיאור</th>
+                <th>תאריך</th>
+                <th>סטטוס</th>
+                <th>פעולה</th>
+              </tr>
+            </thead>
+            <tbody id="checks-body"></tbody>
+          </table>
+        </div>
+      </div>
     </section>
   </main>
 
-  <!-- Mobile Bottom Navigation -->
-  <nav class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur border-t border-slateWarm-200 px-1 py-1.5 flex items-center justify-around">
-    <button data-tab="dashboard" class="mob-nav-btn flex flex-col items-center gap-0.5 px-2 py-1 rounded-xl text-[11px] font-semibold">
-      <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
-      <span>בקרה</span>
-    </button>
-    <button data-tab="buildings" class="mob-nav-btn flex flex-col items-center gap-0.5 px-2 py-1 rounded-xl text-[11px] font-semibold">
-      <i data-lucide="building" class="w-5 h-5"></i>
-      <span>בניינים</span>
-    </button>
-    <button data-tab="leads" class="mob-nav-btn flex flex-col items-center gap-0.5 px-2 py-1 rounded-xl text-[11px] font-semibold">
-      <i data-lucide="magnet" class="w-5 h-5"></i>
-      <span>לידים</span>
-    </button>
-    <button data-tab="vendors" class="mob-nav-btn flex flex-col items-center gap-0.5 px-2 py-1 rounded-xl text-[11px] font-semibold">
-      <i data-lucide="wrench" class="w-5 h-5"></i>
-      <span>ספקים</span>
-    </button>
-    <button data-tab="inspections" class="mob-nav-btn flex flex-col items-center gap-0.5 px-2 py-1 rounded-xl text-[11px] font-semibold">
-      <i data-lucide="clipboard-check" class="w-5 h-5"></i>
-      <span>בדיקות</span>
-    </button>
-  </nav>
-
-  <!-- ==================== MODAL / DRAWER SHELL ==================== -->
-  <div id="modal-backdrop" class="fixed inset-0 z-50 hidden drawer-backdrop flex items-end sm:items-center justify-center p-0 sm:p-4" onclick="closeModalOnBackdrop(event)">
-    <div id="modal-panel" class="bg-white w-full sm:max-w-xl rounded-t-3xl sm:rounded-3xl shadow-2xl border border-slateWarm-200 max-h-[90vh] flex flex-col overflow-hidden">
-      <div class="px-6 py-4 border-b border-slateWarm-100 flex items-center justify-between">
-        <h3 id="modal-title" class="text-lg font-extrabold text-navy-900"></h3>
-        <button onclick="closeModal()" class="p-1.5 rounded-xl text-slateWarm-600 hover:bg-slateWarm-100">
-          <i data-lucide="x" class="w-5 h-5"></i>
-        </button>
-      </div>
-      <div id="modal-body" class="p-6 overflow-y-auto space-y-4"></div>
-    </div>
-  </div>
-
-  <!-- Confirmation Inline Modal (replaces confirm()) -->
-  <div id="confirm-backdrop" class="fixed inset-0 z-50 hidden drawer-backdrop flex items-center justify-center p-4">
-    <div class="bg-white w-full max-w-sm rounded-3xl p-6 shadow-2xl border border-slateWarm-200 space-y-4 text-center">
-      <div class="w-12 h-12 rounded-2xl bg-red-50 text-red-600 flex items-center justify-center mx-auto">
-        <i data-lucide="alert-circle" class="w-6 h-6"></i>
-      </div>
-      <h3 id="confirm-title" class="text-lg font-bold text-navy-900"></h3>
-      <p id="confirm-text" class="text-sm text-slateWarm-600"></p>
-      <div class="flex gap-2 pt-2">
-        <button onclick="closeConfirm()" class="flex-1 py-2.5 rounded-xl border border-slateWarm-200 text-sm font-semibold text-navy-900 hover:bg-slateWarm-50">ביטול</button>
-        <button id="confirm-action-btn" class="flex-1 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-sm font-bold">אישור</button>
-      </div>
-    </div>
-  </div>
+  <footer>
+    לייטהאוס — הנתונים נשמרים מקומית בדפדפן שלך. מומלץ לבצע ייצוא גיבוי (JSON) מדי פעם.
+  </footer>
 
   <script>
-    // =========================================================================
-    // 1. STATE & SAMPLE DATA (LOCALSTORAGE PERSISTENCE)
-    // =========================================================================
-    const STORAGE_KEY = 'lighthouse_ops_v1';
+    const STORAGE_KEY = 'lighthouse_app_data_v1';
 
-    const SAMPLE_DATA = {
+    const DEFAULT_DATA = {
       buildings: [
         {
-          id: 'b-1',
-          name: 'אבן גבירול 45',
-          neighborhood: 'לב העיר, תל אביב',
-          units: 24,
-          monthlyBudget: 28000,
-          committeeContact: 'דנה כהן · 052-4112233',
-          contractsUrl: 'https://drive.google.com',
-          mediaUrl: 'https://drive.google.com',
-          vendorIds: ['v-1', 'v-2', 'v-3', 'v-6'],
-          notes: 'לובי משופץ, משאבות מים חדשות, מעלית אחת.'
+          id: 1,
+          name: 'אבן גבירול 45, תל אביב',
+          contact: 'רון כהן',
+          phone: '050-1234567',
+          budget: 12000,
+          link: ''
         },
         {
-          id: 'b-2',
-          name: 'דיזינגוף 112',
-          neighborhood: 'הצפון הישן, תל אביב',
-          units: 18,
-          monthlyBudget: 21500,
-          committeeContact: 'אורי לוי · 054-7788990',
-          contractsUrl: 'https://drive.google.com',
-          mediaUrl: 'https://drive.google.com',
-          vendorIds: ['v-1', 'v-2', 'v-4', 'v-5'],
-          notes: 'גנרטור חירום בחניון, נדרשת בדיקת עומס חודשית.'
+          id: 2,
+          name: 'רוטשילד 18, תל אביב',
+          contact: 'יעל לוי',
+          phone: '052-7654321',
+          budget: 18000,
+          link: ''
+        }
+      ],
+      expenses: [
+        {
+          id: 1,
+          date: '2026-12-01',
+          building: 'אבן גבירול 45, תל אביב',
+          category: 'ניקיון',
+          vendor: 'מבריק שירותי ניקיון',
+          planned: 2800,
+          actual: 2800,
+          status: 'שולם'
         },
         {
-          id: 'b-3',
-          name: 'רוטשילד 88',
-          neighborhood: 'רוטשילד, תל אביב',
-          units: 32,
-          monthlyBudget: 39000,
-          committeeContact: 'מיכל ברק · 050-9900112',
-          contractsUrl: 'https://drive.google.com',
-          mediaUrl: 'https://drive.google.com',
-          vendorIds: ['v-2', 'v-3', 'v-4', 'v-5', 'v-6'],
-          notes: 'בניין יוקרה עם גינה היקפית ודיווח תקציב חודשי לוועד.'
+          id: 2,
+          date: '2026-12-05',
+          building: 'אבן גבירול 45, תל אביב',
+          category: 'גינון',
+          vendor: 'נוף ירוק אחזקות',
+          planned: 1200,
+          actual: 1350,
+          status: 'ממתין'
+        },
+        {
+          id: 3,
+          date: '2026-12-10',
+          building: 'רוטשילד 18, תל אביב',
+          category: 'משאבות',
+          vendor: 'הידרו-טק מערכות',
+          planned: 2000,
+          actual: 1850,
+          status: 'שולם'
         }
       ],
       leads: [
-        { id: 'l-1', address: 'שדרות ח״ן 19', contact: 'יוסי מזרחי', phone: '052-3311220', source: 'פייסבוק / אינסטגרם', stage: 'פגישה', estBudget: 24000, notes: 'פגישת ועד נקבעה ליום רביעי 18:00' },
-        { id: 'l-2', address: 'יהודה הלוי 64', contact: 'רונית שחר', phone: '054-6655441', source: 'המלצת ועד / שכן', stage: 'הצעת מחיר', estBudget: 31000, notes: 'נשלחה הצעה עם פירוט דמי ניהול 30%' },
-        { id: 'l-3', address: 'מלצ׳ט 27', contact: 'תומר אלון', phone: '050-2244668', source: 'גוגל / מיניסייט', stage: 'פנייה חדשה', estBudget: 19500, notes: 'התעניינות בהחלפת חברת ניהול קיימת' },
-        { id: 'l-4', address: 'פרישמן 51', contact: 'ענת גולן', phone: '053-8877665', source: 'סיור שטח', stage: 'נסגר', estBudget: 26000, notes: 'ממתין לחתימת הסכם וטעינת תיקייה' }
+        {
+          id: 1,
+          address: 'ארלוזורוב 90, תל אביב',
+          contact: 'אבי מזרחי',
+          phone: '054-3332211',
+          source: 'פייסבוק / אינסטגרם',
+          stage: 'פגישה נקבעה',
+          notes: 'בניין בן 8 קומות עם חניון תת קרקעי'
+        }
       ],
       vendors: [
-        { id: 'v-1', name: 'ירוק אור גינון', category: 'גינון', contact: 'אבי כץ', phone: '052-5511002', insuranceExpiry: '2027-08-15', rating: 4.9 },
-        { id: 'v-2', name: 'קלין פרו אחזקה', category: 'ניקיון', contact: 'סבטלנה לוי', phone: '054-2233445', insuranceExpiry: '2027-04-01', rating: 4.7 },
-        { id: 'v-3', name: 'הידרו-טק משאבות', category: 'משאבות', contact: 'רמי דוד', phone: '050-6677881', insuranceExpiry: '2026-12-10', rating: 4.8 },
-        { id: 'v-4', name: 'פאוור-ג׳ן גנרטורים', category: 'גנרטורים', contact: 'ניר כהן', phone: '052-9090808', insuranceExpiry: '2027-11-30', rating: 4.6 },
-        { id: 'v-5', name: 'להבה בטוחה', category: 'כיבוי אש', contact: 'יגאל מרום', phone: '053-4040505', insuranceExpiry: '2027-02-20', rating: 5.0 },
-        { id: 'v-6', name: 'מגדל מבנים ביטוח', category: 'ביטוח', contact: 'שירה פרץ', phone: '054-1122993', insuranceExpiry: '2027-12-31', rating: 4.9 }
+        {
+          id: 1,
+          category: 'גינון',
+          name: 'נוף ירוק אחזקות',
+          contact: 'משה',
+          phone: '050-8889900',
+          insurance: '2027-06-30',
+          buildings: 'אבן גבירול 45, רוטשילד 18'
+        },
+        {
+          id: 2,
+          category: 'משאבות',
+          name: 'הידרו-טק מערכות',
+          contact: 'דני',
+          phone: '052-4445566',
+          insurance: '2027-03-15',
+          buildings: 'רוטשילד 18'
+        }
       ],
-      inspections: [
-        { id: 'i-1', buildingId: 'b-1', area: 'משאבות מים', item: 'בדיקת לחץ וברזים ראשיים', status: 'דחוף', lastChecked: '2026-12-27', assignee: 'רמי דוד' },
-        { id: 'i-2', buildingId: 'b-2', area: 'גנרטור חירום', item: 'הרצת ניסיון תחת עומס + סולר', status: 'לטיפול', lastChecked: '2026-12-24', assignee: 'ניר כהן' },
-        { id: 'i-3', buildingId: 'b-3', area: 'לובי ראשי', item: 'תאורת חירום ושילוט יציאה', status: 'תקין', lastChecked: '2026-12-28', assignee: 'יגאל מרום' },
-        { id: 'i-4', buildingId: 'b-1', area: 'חניון', item: 'ניקוז תעלות ופינוי פסולת', status: 'לטיפול', lastChecked: '2026-12-25', assignee: 'סבטלנה לוי' }
+      checks: [
+        {
+          id: 1,
+          building: 'אבן גבירול 45, תל אביב',
+          area: 'חדר משאבות',
+          item: 'בדיקת לחץ ורעידות',
+          date: '2026-12-28',
+          status: 'לטיפול'
+        },
+        {
+          id: 2,
+          building: 'רוטשילד 18, תל אביב',
+          area: 'כיבוי אש',
+          item: 'תקינות מטפים וספרינקלרים',
+          date: '2026-12-20',
+          status: 'תקין'
+        }
       ]
     };
 
-    let state = loadState();
-    let activeTab = 'dashboard';
-    let confirmCallback = null;
+    let data = loadData();
 
-    function loadState() {
+    function loadData() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return structuredClone(SAMPLE_DATA);
-        const parsed = JSON.parse(raw);
-        return {
-          buildings: Array.isArray(parsed.buildings) ? parsed.buildings : structuredClone(SAMPLE_DATA.buildings),
-          leads: Array.isArray(parsed.leads) ? parsed.leads : structuredClone(SAMPLE_DATA.leads),
-          vendors: Array.isArray(parsed.vendors) ? parsed.vendors : structuredClone(SAMPLE_DATA.vendors),
-          inspections: Array.isArray(parsed.inspections) ? parsed.inspections : structuredClone(SAMPLE_DATA.inspections)
-        };
-      } catch (err) {
-        console.error('Failed to load state:', err);
-        return structuredClone(SAMPLE_DATA);
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (!Array.isArray(parsed.expenses)) parsed.expenses = [];
+          return parsed;
+        }
+      } catch (e) {}
+      return structuredClone(DEFAULT_DATA);
+    }
+
+    function saveData() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      renderAll();
+    }
+
+    function formatNIS(num) {
+      return '₪' + Number(num || 0).toLocaleString('he-IL');
+    }
+
+    function statusBadge(status) {
+      if (status === 'תקין' || status === 'נסגר' || status === 'שולם') {
+        return `<span class="badge badge-ok">${status}</span>`;
       }
-    }
-
-    function saveState() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch (err) {
-        showToast('שגיאה בשמירה מקומית', 'error');
+      if (status === 'דחוף') return `<span class="badge badge-urgent">${status}</span>`;
+      if (status === 'לטיפול' || status === 'הצעת מחיר נשלחה' || status === 'פגישה נקבעה' || status === 'ממתין') {
+        return `<span class="badge badge-warn">${status}</span>`;
       }
+      return `<span class="badge badge-info">${status}</span>`;
     }
 
-    // =========================================================================
-    // 2. HELPERS & UI FEEDBACK
-    // =========================================================================
-    const fmtILS = (n) => new Intl.NumberFormat('he-IL', { style: 'currency', currency: 'ILS', maximumFractionDigits: 0 }).format(Number(n) || 0);
-    const calcFee30 = (budget) => Math.round((Number(budget) || 0) * 0.3);
-
-    function showToast(message) {
-      const el = document.getElementById('toast');
-      const text = document.getElementById('toast-text');
-      text.textContent = message;
-      el.classList.remove('hidden');
-      lucide.createIcons();
-      clearTimeout(window.__toastTimer);
-      window.__toastTimer = setTimeout(() => el.classList.add('hidden'), 2800);
+    function switchTab(name, btn) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('tab-' + name).classList.add('active');
+      btn.classList.add('active');
     }
 
-    function switchTab(tabName) {
-      activeTab = tabName;
-      document.querySelectorAll('.tab-content').forEach((sec) => {
-        sec.classList.toggle('hidden', sec.id !== `tab-${tabName}`);
-      });
-      document.querySelectorAll('.nav-btn').forEach((btn) => {
-        const isActive = btn.dataset.tab === tabName;
-        btn.className = `nav-btn flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-semibold transition-all ${
-          isActive ? 'bg-navy-900 text-white shadow-xs' : 'text-slateWarm-700 hover:bg-white'
-        }`;
-      });
-      document.querySelectorAll('.mob-nav-btn').forEach((btn) => {
-        const isActive = btn.dataset.tab === tabName;
-        btn.className = `mob-nav-btn flex flex-col items-center gap-0.5 px-2 py-1 rounded-xl text-[11px] font-semibold ${
-          isActive ? 'text-navy-900 bg-gold-100' : 'text-slateWarm-600'
-        }`;
-      });
-      renderCurrentTab();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+    function syncBuildingSelectors() {
+      const datalist = document.getElementById('buildings-datalist');
+      datalist.innerHTML = data.buildings.map(b => `<option value="${b.name}"></option>`).join('');
+
+      const filterSelect = document.getElementById('exp-filter-building');
+      const currentVal = filterSelect.value;
+      const names = [...new Set([
+        ...data.buildings.map(b => b.name),
+        ...data.expenses.map(e => e.building)
+      ])];
+      filterSelect.innerHTML = '<option value="">כל הבניינים</option>' +
+        names.map(n => `<option value="${n}">${n}</option>`).join('');
+      if (names.includes(currentVal)) filterSelect.value = currentVal;
     }
 
-    function renderCurrentTab() {
-      if (activeTab === 'dashboard') renderDashboard();
-      if (activeTab === 'buildings') renderBuildings();
-      if (activeTab === 'leads') renderLeads();
-      if (activeTab === 'vendors') renderVendors();
-      if (activeTab === 'inspections') renderInspections();
-      lucide.createIcons();
-    }
-
-    // =========================================================================
-    // 3. DASHBOARD RENDER
-    // =========================================================================
     function renderDashboard() {
-      const q = (document.getElementById('global-search')?.value || '').trim().toLowerCase();
-      const totalBudget = state.buildings.reduce((acc, b) => acc + Number(b.monthlyBudget || 0), 0);
-      const totalFee = calcFee30(totalBudget);
-      const openLeads = state.leads.filter((l) => l.stage !== 'נסגר').length;
-      const urgentCount = state.inspections.filter((i) => i.status === 'דחוף').length;
+      const totalBudget = data.buildings.reduce((sum, b) => sum + Number(b.budget || 0), 0);
+      const totalFee = Math.round(totalBudget * 0.3);
+      const totalActualExpenses = data.expenses.reduce((sum, e) => sum + Number(e.actual || 0), 0);
+      const urgentChecks = data.checks.filter(c => c.status === 'דחוף' || c.status === 'לטיפול').length;
 
-      const kpis = [
-        { label: 'בניינים פעילים', value: state.buildings.length, icon: 'building-2', accent: 'text-navy-900 bg-slateWarm-100' },
-        { label: 'תקציב חודשי כולל', value: fmtILS(totalBudget), icon: 'wallet', accent: 'text-navy-900 bg-slateWarm-100' },
-        { label: 'דמי ניהול (30%)', value: fmtILS(totalFee), icon: 'coins', accent: 'text-gold-600 bg-gold-100' },
-        { label: 'לידים פתוחים', value: openLeads, icon: 'magnet', accent: 'text-navy-800 bg-blue-50' },
-        { label: 'בדיקות דחופות', value: urgentCount, icon: 'alert-triangle', accent: 'text-red-600 bg-red-50' }
-      ];
+      document.getElementById('kpi-buildings').textContent = data.buildings.length;
+      document.getElementById('kpi-budget').textContent = formatNIS(totalBudget);
+      document.getElementById('kpi-fee').textContent = formatNIS(totalFee);
+      document.getElementById('kpi-actual-expenses').textContent = formatNIS(totalActualExpenses);
+      document.getElementById('kpi-urgent').textContent = urgentChecks;
 
-      document.getElementById('kpi-grid').innerHTML = kpis.map((k) => `
-        <div class="bg-white rounded-2xl p-4 border border-slateWarm-200 shadow-2xs flex flex-col justify-between gap-3">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-semibold text-slateWarm-600">${k.label}</span>
-            <div class="w-8 h-8 rounded-xl ${k.accent} flex items-center justify-center">
-              <i data-lucide="${k.icon}" class="w-4 h-4"></i>
-            </div>
-          </div>
-          <div class="text-xl sm:text-2xl font-extrabold text-navy-900">${k.value}</div>
-        </div>
-      `).join('');
+      const bBody = document.getElementById('dashboard-buildings-body');
+      bBody.innerHTML = data.buildings.length ? data.buildings.map(b => {
+        const fee = Math.round(b.budget * 0.3);
+        const ops = b.budget - fee;
+        const spent = data.expenses
+          .filter(e => e.building === b.name)
+          .reduce((s, e) => s + Number(e.actual || 0), 0);
+        const remaining = ops - spent;
+        const remClass = remaining < 0 ? 'text-danger' : 'text-success';
+        return `<tr>
+          <td><strong>${b.name}</strong></td>
+          <td>${b.contact || '-'}</td>
+          <td>${formatNIS(b.budget)}</td>
+          <td>${formatNIS(fee)}</td>
+          <td>${formatNIS(ops)}</td>
+          <td>${formatNIS(spent)}</td>
+          <td class="${remClass}">${formatNIS(remaining)}</td>
+        </tr>`;
+      }).join('') : `<tr><td colspan="7" class="empty-state">אין בניינים פעילים עדיין</td></tr>`;
 
-      const filteredBuildings = state.buildings.filter((b) =>
-        !q || b.name.toLowerCase().includes(q) || b.neighborhood.toLowerCase().includes(q) || (b.committeeContact || '').toLowerCase().includes(q)
-      );
-
-      document.getElementById('dash-buildings-body').innerHTML = filteredBuildings.length ? filteredBuildings.map((b) => {
-        const openInsp = state.inspections.filter((i) => i.buildingId === b.id && i.status !== 'תקין').length;
-        return `
-          <tr class="hover:bg-slateWarm-50 cursor-pointer transition" onclick="openBuildingDrawer('${b.id}')">
-            <td class="py-3.5 px-4">
-              <div class="font-bold text-navy-900">${b.name}</div>
-              <div class="text-xs text-slateWarm-600">${b.neighborhood}</div>
-            </td>
-            <td class="py-3.5 px-4 font-medium">${b.units}</td>
-            <td class="py-3.5 px-4 font-semibold">${fmtILS(b.monthlyBudget)}</td>
-            <td class="py-3.5 px-4 font-bold text-gold-600">${fmtILS(calcFee30(b.monthlyBudget))}</td>
-            <td class="py-3.5 px-4">
-              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold ${openInsp ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800'}">
-                ${openInsp ? `${openInsp} פתוחות` : 'תקין'}
-              </span>
-            </td>
-          </tr>
-        `;
-      }).join('') : `<tr><td colspan="5" class="py-8 text-center text-slateWarm-600">לא נמצאו בניינים תואמים</td></tr>`;
-
-      const urgentItems = state.inspections.filter((i) => i.status !== 'תקין');
-      document.getElementById('dash-urgent-list').innerHTML = urgentItems.length ? urgentItems.slice(0, 5).map((i) => {
-        const b = state.buildings.find((x) => x.id === i.buildingId);
-        const isUrgent = i.status === 'דחוף';
-        return `
-          <div class="flex items-center justify-between gap-3 p-3 rounded-xl border ${isUrgent ? 'bg-red-50/70 border-red-200' : 'bg-amber-50/70 border-amber-200'}">
-            <div class="min-w-0">
-              <div class="text-xs font-bold text-navy-900 truncate">${b ? b.name : 'בניין'} · ${i.area}</div>
-              <div class="text-xs text-slateWarm-700 truncate">${i.item}</div>
-            </div>
-            <button onclick="cycleInspectionStatus('${i.id}')" class="shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-bold ${isUrgent ? 'bg-red-600 text-white' : 'bg-amber-500 text-white'}">
-              ${i.status}
-            </button>
-          </div>
-        `;
-      }).join('') : `<p class="text-sm text-emerald-700 bg-emerald-50 p-3 rounded-xl">כל נקודות הבדיקה תקינות.</p>`;
-
-      lucide.createIcons();
+      const openChecks = data.checks.filter(c => c.status !== 'תקין');
+      const cBody = document.getElementById('dashboard-checks-body');
+      cBody.innerHTML = openChecks.length ? openChecks.map(c => `<tr>
+        <td><strong>${c.building}</strong></td>
+        <td>${c.area}</td>
+        <td>${c.item}</td>
+        <td>${c.date}</td>
+        <td>${statusBadge(c.status)}</td>
+      </tr>`).join('') : `<tr><td colspan="5" class="empty-state">הכל תקין! אין בדיקות פתוחות.</td></tr>`;
     }
 
-    // =========================================================================
-    // 4. BUILDINGS RENDER & MODAL
-    // =========================================================================
-    function renderBuildings() {
-      const grid = document.getElementById('buildings-grid');
-      grid.innerHTML = state.buildings.map((b) => {
-        const assignedVendors = state.vendors.filter((v) => (b.vendorIds || []).includes(v.id));
-        const openInsp = state.inspections.filter((i) => i.buildingId === b.id && i.status !== 'תקין').length;
-        return `
-          <div class="bg-white rounded-2xl border border-slateWarm-200 shadow-2xs p-5 flex flex-col justify-between gap-4 hover:border-gold-500/60 transition">
-            <div class="space-y-3">
-              <div class="flex items-start justify-between gap-2">
-                <div>
-                  <h3 class="text-lg font-extrabold text-navy-900">${b.name}</h3>
-                  <p class="text-xs text-slateWarm-600">${b.neighborhood} · ${b.units} דירות</p>
-                </div>
-                <span class="px-2.5 py-1 rounded-full text-xs font-bold ${openInsp ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800'}">
-                  ${openInsp ? `${openInsp} לבדיקה` : 'תקין'}
-                </span>
-              </div>
-
-              <div class="grid grid-cols-2 gap-2.5 bg-slateWarm-50 p-3 rounded-xl border border-slateWarm-100">
-                <div>
-                  <div class="text-[11px] text-slateWarm-600">תקציב חודשי</div>
-                  <div class="text-sm font-extrabold text-navy-900">${fmtILS(b.monthlyBudget)}</div>
-                </div>
-                <div>
-                  <div class="text-[11px] text-slateWarm-600">דמי ניהול (30%)</div>
-                  <div class="text-sm font-extrabold text-gold-600">${fmtILS(calcFee30(b.monthlyBudget))}</div>
-                </div>
-              </div>
-
-              <div>
-                <div class="text-[11px] font-semibold text-slateWarm-600 mb-1.5">ספקים משויכים (${assignedVendors.length})</div>
-                <div class="flex flex-wrap gap-1.5">
-                  ${assignedVendors.length ? assignedVendors.map((v) => `
-                    <span class="px-2 py-0.5 rounded-lg bg-slateWarm-100 text-navy-900 text-xs font-medium">${v.category}</span>
-                  `).join('') : `<span class="text-xs text-slateWarm-600">טרם שויכו ספקים</span>`}
-                </div>
-              </div>
-            </div>
-
-            <div class="pt-3 border-t border-slateWarm-100 flex items-center justify-between gap-2">
-              <div class="flex items-center gap-2">
-                <a href="${b.contractsUrl || '#'}" target="_blank" rel="noopener" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slateWarm-100 hover:bg-slateWarm-200 text-xs font-semibold text-navy-900">
-                  <i data-lucide="file-text" class="w-3.5 h-3.5"></i> הסכמים
-                </a>
-                <a href="${b.mediaUrl || '#'}" target="_blank" rel="noopener" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slateWarm-100 hover:bg-slateWarm-200 text-xs font-semibold text-navy-900">
-                  <i data-lucide="images" class="w-3.5 h-3.5"></i> מדיה
-                </a>
-              </div>
-              <button onclick="openBuildingDrawer('${b.id}')" class="px-3 py-1.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs font-bold">
-                פרטים ועריכה
-              </button>
-            </div>
-          </div>
-        `;
-      }).join('');
+    function renderBuildings(filter = '') {
+      const q = filter.trim().toLowerCase();
+      const rows = data.buildings.filter(b => b.name.toLowerCase().includes(q) || (b.contact || '').toLowerCase().includes(q));
+      const body = document.getElementById('buildings-body');
+      body.innerHTML = rows.length ? rows.map(b => `<tr>
+        <td><strong>${b.name}</strong></td>
+        <td>${b.contact || '-'}</td>
+        <td>${b.phone || '-'}</td>
+        <td>${formatNIS(b.budget)}</td>
+        <td>${formatNIS(Math.round(b.budget * 0.3))}</td>
+        <td>${b.link ? `<a class="link-btn" href="${b.link}" target="_blank" rel="noopener">פתח תיקייה</a>` : '-'}</td>
+        <td><button class="btn btn-danger btn-sm" onclick="deleteItem('buildings', ${b.id})">מחק</button></td>
+      </tr>`).join('') : `<tr><td colspan="7" class="empty-state">לא נמצאו בניינים</td></tr>`;
     }
 
-    function openBuildingDrawer(id) {
-      const b = state.buildings.find((x) => x.id === id);
-      if (!b) return;
-      openBuildingModal(b);
-    }
+    function renderExpenses() {
+      const bFilter = document.getElementById('exp-filter-building').value;
+      const q = (document.getElementById('exp-filter-search').value || '').trim().toLowerCase();
 
-    function openBuildingModal(existing = null) {
-      const isEdit = Boolean(existing);
-      const selectedVendors = new Set(existing?.vendorIds || []);
-      document.getElementById('modal-title').textContent = isEdit ? `כרטיס בניין — ${existing.name}` : 'הוספת בניין חדש';
-      document.getElementById('modal-body').innerHTML = `
-        <form onsubmit="saveBuilding(event, '${existing?.id || ''}')" class="space-y-4">
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label class="block text-xs font-bold text-navy-900 mb-1">כתובת / שם בניין</label>
-              <input required name="name" value="${existing?.name || ''}" placeholder="למשל: שדרות רוטשילד 102" class="w-full px-3.5 py-2.5 rounded-xl border border-slateWarm-200 text-sm" />
-            </div>
-            <div>
-              <label class="block text-xs font-bold text-navy-900 mb-1">שכונה / אזור</label>
-              <input required name="neighborhood" value="${existing?.neighborhood || 'תל אביב'}" class="w-full px-3.5 py-2.5 rounded-xl border border-slateWarm-200 text-sm" />
-            </div>
-          </div>
-          <div class="grid grid-cols-2 gap-3">
-            <div>
-              <label class="block text-xs font-bold text-navy-900 mb-1">מספר דירות</label>
-              <input required type="number" min="1" name="units" value="${existing?.units || 16}" class="w-full px-3.5 py-2.5 rounded-xl border border-slateWarm-200 text-sm" />
-            </div>
-            <div>
-              <label class="block text-xs font-bold text-navy-900 mb-1">תקציב חודשי (₪)</label>
-              <input required type="number" min="0" step="500" name="monthlyBudget" value="${existing?.monthlyBudget || 22000}" class="w-full px-3.5 py-2.5 rounded-xl border border-slateWarm-200 text-sm" />
-            </div>
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-navy-900 mb-1">איש קשר / ועד בית</label>
-            <input name="committeeContact" value="${existing?.committeeContact || ''}" placeholder="שם וטלפון" class="w-full px-3.5 py-2.5 rounded-xl border border-slateWarm-200 text-sm" />
-          </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label class="block text-xs font-bold text-navy-900 mb-1">קישור לתיקיית הסכמים (Drive)</label>
-              <input name="contractsUrl" value="${existing?.contractsUrl || 'https://drive.google.com'}" class="w-full px-3.5 py-2.5 rounded-xl border border-slateWarm-200 text-sm" />
-            </div>
-            <div>
-              <label class="block text-xs font-bold text-navy-900 mb-1">קישור לתיקיית תמונות וסרטונים</label>
-              <input name="mediaUrl" value="${existing?.mediaUrl || 'https://drive.google.com'}" class="w-full px-3.5 py-2.5 rounded-xl border border-slateWarm-200 text-sm" />
-            </div>
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-navy-900 mb-1.5">שיוך ספקים לבניין</label>
-            <div class="grid grid-cols-2 gap-2">
-              ${state.vendors.map((v) => `
-                <label class="flex items-center gap-2 p-2.5 rounded-xl border border-slateWarm-200 text-xs font-medium cursor-pointer hover:bg-slateWarm-50">
-                  <input type="checkbox" name="vendorIds" value="${v.id}" ${selectedVendors.has(v.id) ? 'checked' : ''} class="rounded accent-navy-900" />
-                  <span class="truncate">${v.category} · ${v.name}</span>
-                </label>
-              `).join('')}
-            </div>
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-navy-900 mb-1">הערות תפעול</label>
-            <textarea name="notes" rows="2" class="w-full px-3.5 py-2.5 rounded-xl border border-slateWarm-200 text-sm">${existing?.notes || ''}</textarea>
-          </div>
-          <div class="flex items-center justify-between gap-2 pt-2">
-            ${isEdit ? `<button type="button" onclick="deleteBuilding('${existing.id}')" class="px-4 py-2.5 rounded-xl bg-red-50 text-red-600 text-sm font-bold hover:bg-red-100">מחיקה</button>` : '<div></div>'}
-            <button type="submit" class="px-5 py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-sm font-bold">שמירת בניין</button>
-          </div>
-        </form>
-      `;
-      openModal();
-    }
-
-    function saveBuilding(e, id) {
-      e.preventDefault();
-      const fd = new FormData(e.target);
-      const vendorIds = fd.getAll('vendorIds');
-      const payload = {
-        id: id || `b-${Date.now()}`,
-        name: fd.get('name').trim(),
-        neighborhood: fd.get('neighborhood').trim(),
-        units: Number(fd.get('units')) || 1,
-        monthlyBudget: Number(fd.get('monthlyBudget')) || 0,
-        committeeContact: fd.get('committeeContact').trim(),
-        contractsUrl: fd.get('contractsUrl').trim(),
-        mediaUrl: fd.get('mediaUrl').trim(),
-        vendorIds,
-        notes: fd.get('notes').trim()
-      };
-      if (id) {
-        state.buildings = state.buildings.map((b) => (b.id === id ? payload : b));
-        showToast('כרטיס הבניין עודכן');
-      } else {
-        state.buildings.unshift(payload);
-        showToast('בניין חדש נוסף ללייטהאוס');
-      }
-      saveState();
-      closeModal();
-      renderCurrentTab();
-    }
-
-    function deleteBuilding(id) {
-      requestConfirm('מחיקת בניין', 'האם למחוק את הבניין מהמערכת המקומית?', () => {
-        state.buildings = state.buildings.filter((b) => b.id !== id);
-        state.inspections = state.inspections.filter((i) => i.buildingId !== id);
-        saveState();
-        closeModal();
-        renderCurrentTab();
-        showToast('הבניין נמחק');
+      const rows = data.expenses.filter(e => {
+        const matchBuilding = !bFilter || e.building === bFilter;
+        const matchQuery = !q ||
+          e.category.toLowerCase().includes(q) ||
+          (e.vendor || '').toLowerCase().includes(q) ||
+          e.building.toLowerCase().includes(q);
+        return matchBuilding && matchQuery;
       });
+
+      const sumPlanned = rows.reduce((s, e) => s + Number(e.planned || 0), 0);
+      const sumActual = rows.reduce((s, e) => s + Number(e.actual || 0), 0);
+      const diff = sumPlanned - sumActual;
+
+      document.getElementById('exp-kpi-planned').textContent = formatNIS(sumPlanned);
+      document.getElementById('exp-kpi-actual').textContent = formatNIS(sumActual);
+      document.getElementById('exp-kpi-diff').textContent = formatNIS(diff);
+      const diffCard = document.getElementById('exp-kpi-diff-card');
+      diffCard.className = 'kpi-card ' + (diff < 0 ? 'red' : 'green');
+
+      const body = document.getElementById('expenses-body');
+      body.innerHTML = rows.length ? rows.map(e => {
+        const rowDiff = Number(e.planned || 0) - Number(e.actual || 0);
+        const diffClass = rowDiff < 0 ? 'text-danger' : (rowDiff > 0 ? 'text-success' : '');
+        return `<tr>
+          <td>${e.date}</td>
+          <td><strong>${e.building}</strong></td>
+          <td><span class="badge badge-info">${e.category}</span></td>
+          <td>${e.vendor || '-'}</td>
+          <td>${formatNIS(e.planned)}</td>
+          <td>${formatNIS(e.actual)}</td>
+          <td class="${diffClass}">${formatNIS(rowDiff)}</td>
+          <td>${statusBadge(e.status)}</td>
+          <td>
+            <button class="btn btn-outline btn-sm" onclick="toggleExpenseStatus(${e.id})">שנה סטטוס</button>
+            <button class="btn btn-danger btn-sm" onclick="deleteItem('expenses', ${e.id})">מחק</button>
+          </td>
+        </tr>`;
+      }).join('') : `<tr><td colspan="9" class="empty-state">לא נמצאו הוצאות תואמות</td></tr>`;
     }
 
-    // =========================================================================
-    // 5. LEADS CRM RENDER & CONVERSION
-    // =========================================================================
-    const STAGES = ['פנייה חדשה', 'פגישה', 'הצעת מחיר', 'נסגר'];
-
-    function renderLeads() {
-      const sourceFilter = document.getElementById('leads-source-filter')?.value || 'ALL';
-      const container = document.getElementById('leads-pipeline');
-
-      container.innerHTML = STAGES.map((stage) => {
-        const items = state.leads.filter((l) => l.stage === stage && (sourceFilter === 'ALL' || l.source === sourceFilter));
-        return `
-          <div class="bg-slateWarm-100/80 rounded-2xl p-3.5 border border-slateWarm-200 flex flex-col gap-3 min-h-[260px]">
-            <div class="flex items-center justify-between px-1">
-              <h3 class="text-sm font-extrabold text-navy-900">${stage}</h3>
-              <span class="px-2 py-0.5 rounded-full bg-white text-navy-900 text-xs font-bold border border-slateWarm-200">${items.length}</span>
-            </div>
-            <div class="space-y-2.5 flex-1">
-              ${items.map((l) => `
-                <div class="bg-white rounded-xl p-3.5 border border-slateWarm-200 shadow-2xs space-y-2.5">
-                  <div class="flex items-start justify-between gap-2">
-                    <div>
-                      <div class="font-bold text-sm text-navy-900">${l.address}</div>
-                      <div class="text-xs text-slateWarm-600">${l.contact} · ${l.phone}</div>
-                    </div>
-                    <button onclick="openLeadModal('${l.id}')" class="p-1 text-slateWarm-600 hover:text-navy-900">
-                      <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
-                    </button>
-                  </div>
-                  <div class="flex items-center justify-between text-xs">
-                    <span class="px-2 py-0.5 rounded-md bg-slateWarm-100 text-slateWarm-700 font-medium">${l.source}</span>
-                    <span class="font-bold text-gold-600">${fmtILS(l.estBudget)}/ח׳</span>
-                  </div>
-                  ${l.notes ? `<p class="text-xs text-slateWarm-600 leading-relaxed">${l.notes}</p>` : ''}
-                  <div class="flex items-center gap-1.5 pt-1">
-                    <select onchange="updateLeadStage('${l.id}', this.value)" class="flex-1 text-xs px-2 py-1.5 rounded-lg border border-slateWarm-200 bg-slateWarm-50 font-semibold">
-                      ${STAGES.map((s) => `<option value="${s}" ${s === l.stage ? 'selected' : ''}>${s}</option>`).join('')}
-                    </select>
-                    <button onclick="convertLeadToBuilding('${l.id}')" class="px-2.5 py-1.5 rounded-lg bg-navy-900 hover:bg-navy-800 text-white text-[11px] font-bold" title="המר לבניין פעיל">
-                      המר לבניין
-                    </button>
-                  </div>
-                </div>
-              `).join('') || `<div class="text-center text-xs text-slateWarm-600 py-8">אין לידים בשלב זה</div>`}
-            </div>
-          </div>
-        `;
-      }).join('');
+    function renderLeads(filter = '') {
+      const q = filter.trim().toLowerCase();
+      const rows = data.leads.filter(l => l.address.toLowerCase().includes(q) || (l.contact || '').toLowerCase().includes(q));
+      const body = document.getElementById('leads-body');
+      body.innerHTML = rows.length ? rows.map(l => `<tr>
+        <td><strong>${l.address}</strong></td>
+        <td>${l.contact || '-'}</td>
+        <td>${l.phone || '-'}</td>
+        <td>${l.source}</td>
+        <td>${statusBadge(l.stage)}</td>
+        <td>${l.notes || '-'}</td>
+        <td><button class="btn btn-danger btn-sm" onclick="deleteItem('leads', ${l.id})">מחק</button></td>
+      </tr>`).join('') : `<tr><td colspan="7" class="empty-state">לא נמצאו לידים</td></tr>`;
     }
 
-    function openLeadModal(id = null) {
-      const existing = id ? state.leads.find((l) => l.id === id) : null;
-      document.getElementById('modal-title').textContent = existing ? 'עריכת ליד' : 'ליד חדש מפרסום';
-      document.getElementById('modal-body').innerHTML = `
-        <form onsubmit="saveLead(event, '${existing?.id || ''}')" class="space-y-4">
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label class="block text-xs font-bold text-navy-900 mb-1">כתובת הבניין</label>
-              <input required name="address" value="${existing?.address || ''}" placeholder="למשל: בן יהודה 90" class="w-full px-3.5 py-2.5 rounded-xl border border-slateWarm-200 text-sm" />
-            </div>
-            <div>
-              <label class="block text-xs font-bold text-navy-900 mb-1">מקור פרסום</label>
-              <select name="source" class="w-full px-3.5 py-2.5 rounded-xl border border-slateWarm-200 text-sm">
-                ${['פייסבוק / אינסטגרם', 'גוגל / מיניסייט', 'המלצת ועד / שכן', 'סיור שטח'].map((s) => `
-                  <option value="${s}" ${existing?.source === s ? 'selected' : ''}>${s}</option>
-                `).join('')}
-              </select>
-            </div>
-          </div>
-          <div class="grid grid-cols-2 gap-3">
-            <div>
-              <label class="block text-xs font-bold text-navy-900 mb-1">איש קשר</label>
-              <input required name="contact" value="${existing?.contact || ''}" class="w-full px-3.5 py-2.5 rounded-xl border border-slateWarm-200 text-sm" />
-            </div>
-            <div>
-              <label class="block text-xs font-bold text-navy-900 mb-1">טלפון</label>
-              <input required name="phone" value="${existing?.phone || ''}" class="w-full px-3.5 py-2.5 rounded-xl border border-slateWarm-200 text-sm" />
-            </div>
-          </div>
-          <div class="grid grid-cols-2 gap-3">
-            <div>
-              <label class="block text-xs font-bold text-navy-900 mb-1">שלב במשפך</label>
-              <select name="stage" class="w-full px-3.5 py-2.5 rounded-xl border border-slateWarm-200 text-sm">
-                ${STAGES.map((s) => `<option value="${s}" ${existing?.stage === s ? 'selected' : ''}>${s}</option>`).join('')}
-              </select>
-            </div>
-            <div>
-              <label class="block text-xs font-bold text-navy-900 mb-1">תקציב משוער (₪)</label>
-              <input type="number" name="estBudget" value="${existing?.estBudget || 22000}" class="w-full px-3.5 py-2.5 rounded-xl border border-slateWarm-200 text-sm" />
-            </div>
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-navy-900 mb-1">הערות שיחה / פגישה</label>
-            <textarea name="notes" rows="2" class="w-full px-3.5 py-2.5 rounded-xl border border-slateWarm-200 text-sm">${existing?.notes || ''}</textarea>
-          </div>
-          <div class="flex items-center justify-between pt-2">
-            ${existing ? `<button type="button" onclick="deleteLead('${existing.id}')" class="px-4 py-2.5 rounded-xl bg-red-50 text-red-600 text-sm font-bold">מחיקה</button>` : '<div></div>'}
-            <button type="submit" class="px-5 py-2.5 rounded-xl bg-navy-900 text-white text-sm font-bold">שמירה</button>
-          </div>
-        </form>
-      `;
-      openModal();
+    function renderVendors(filter = '') {
+      const q = filter.trim().toLowerCase();
+      const rows = data.vendors.filter(v => v.name.toLowerCase().includes(q) || v.category.toLowerCase().includes(q) || (v.buildings || '').toLowerCase().includes(q));
+      const body = document.getElementById('vendors-body');
+      body.innerHTML = rows.length ? rows.map(v => `<tr>
+        <td><span class="badge badge-info">${v.category}</span></td>
+        <td><strong>${v.name}</strong></td>
+        <td>${v.contact || '-'}</td>
+        <td>${v.phone || '-'}</td>
+        <td>${v.insurance || '-'}</td>
+        <td>${v.buildings || '-'}</td>
+        <td><button class="btn btn-danger btn-sm" onclick="deleteItem('vendors', ${v.id})">מחק</button></td>
+      </tr>`).join('') : `<tr><td colspan="7" class="empty-state">לא נמצאו ספקים</td></tr>`;
     }
 
-    function saveLead(e, id) {
-      e.preventDefault();
-      const fd = new FormData(e.target);
-      const payload = {
-        id: id || `l-${Date.now()}`,
-        address: fd.get('address').trim(),
-        source: fd.get('source'),
-        contact: fd.get('contact').trim(),
-        phone: fd.get('phone').trim(),
-        stage: fd.get('stage'),
-        estBudget: Number(fd.get('estBudget')) || 0,
-        notes: fd.get('notes').trim()
-      };
-      if (id) state.leads = state.leads.map((l) => (l.id === id ? payload : l));
-      else state.leads.unshift(payload);
-      saveState();
-      closeModal();
+    function renderChecks(filter = '') {
+      const q = filter.trim().toLowerCase();
+      const rows = data.checks.filter(c => c.building.toLowerCase().includes(q) || c.area.toLowerCase().includes(q) || c.item.toLowerCase().includes(q));
+      const body = document.getElementById('checks-body');
+      body.innerHTML = rows.length ? rows.map(c => `<tr>
+        <td><strong>${c.building}</strong></td>
+        <td>${c.area}</td>
+        <td>${c.item}</td>
+        <td>${c.date}</td>
+        <td>${statusBadge(c.status)}</td>
+        <td>
+          <button class="btn btn-outline btn-sm" onclick="toggleCheckStatus(${c.id})">שנה סטטוס</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteItem('checks', ${c.id})">מחק</button>
+        </td>
+      </tr>`).join('') : `<tr><td colspan="6" class="empty-state">לא נמצאו בדיקות</td></tr>`;
+    }
+
+    function renderAll() {
+      syncBuildingSelectors();
+      renderDashboard();
+      renderBuildings();
+      renderExpenses();
       renderLeads();
-      showToast('הליד נשמר');
-    }
-
-    function updateLeadStage(id, stage) {
-      state.leads = state.leads.map((l) => (l.id === id ? { ...l, stage } : l));
-      saveState();
-      renderLeads();
-      showToast(`הסטטוס עודכן ל־${stage}`);
-    }
-
-    function deleteLead(id) {
-      state.leads = state.leads.filter((l) => l.id !== id);
-      saveState();
-      closeModal();
-      renderLeads();
-      showToast('הליד נמחק');
-    }
-
-    function convertLeadToBuilding(id) {
-      const lead = state.leads.find((l) => l.id === id);
-      if (!lead) return;
-      const newBuilding = {
-        id: `b-${Date.now()}`,
-        name: lead.address,
-        neighborhood: 'תל אביב',
-        units: 16,
-        monthlyBudget: lead.estBudget || 22000,
-        committeeContact: `${lead.contact} · ${lead.phone}`,
-        contractsUrl: 'https://drive.google.com',
-        mediaUrl: 'https://drive.google.com',
-        vendorIds: [],
-        notes: `הומר מליד (${lead.source}). ${lead.notes || ''}`.trim()
-      };
-      state.buildings.unshift(newBuilding);
-      state.leads = state.leads.map((l) => (l.id === id ? { ...l, stage: 'נסגר' } : l));
-      saveState();
-      showToast(`${lead.address} הומר לבניין פעיל!`);
-      switchTab('buildings');
-    }
-
-    // =========================================================================
-    // 6. VENDORS RENDER & MODAL
-    // =========================================================================
-    function renderVendors() {
-      const cat = document.getElementById('vendors-category-filter')?.value || 'ALL';
-      const list = state.vendors.filter((v) => cat === 'ALL' || v.category === cat);
-      const today = new Date().toISOString().slice(0, 10);
-
-      document.getElementById('vendors-grid').innerHTML = list.map((v) => {
-        const isExpired = v.insuranceExpiry && v.insuranceExpiry < today;
-        const assignedBuildings = state.buildings.filter((b) => (b.vendorIds || []).includes(v.id));
-        return `
-          <div class="bg-white rounded-2xl border border-slateWarm-200 p-5 shadow-2xs space-y-3">
-            <div class="flex items-start justify-between gap-2">
-              <div>
-                <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-gold-100 text-gold-600 mb-1">${v.category}</span>
-                <h3 class="text-base font-extrabold text-navy-900">${v.name}</h3>
-                <p class="text-xs text-slateWarm-600">${v.contact} · <a href="tel:${v.phone}" class="underline">${v.phone}</a></p>
-              </div>
-              <button onclick="openVendorModal('${v.id}')" class="p-2 rounded-xl hover:bg-slateWarm-100 text-slateWarm-600">
-                <i data-lucide="pencil" class="w-4 h-4"></i>
-              </button>
-            </div>
-            <div class="flex items-center justify-between text-xs pt-2 border-t border-slateWarm-100">
-              <span class="text-slateWarm-600">תוקף ביטוח:</span>
-              <span class="font-bold px-2 py-0.5 rounded-md ${isExpired ? 'bg-red-100 text-red-700' : 'bg-emerald-50 text-emerald-700'}">
-                ${v.insuranceExpiry || 'לא הוזן'} ${isExpired ? '(פג תוקף)' : ''}
-              </span>
-            </div>
-            <div class="text-xs text-slateWarm-600">
-              <span class="font-semibold text-navy-900">בניינים:</span>
-              ${assignedBuildings.length ? assignedBuildings.map((b) => b.name).join(', ') : 'טרם שויך'}
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    function openVendorModal(id = null) {
-      const existing = id ? state.vendors.find((v) => v.id === id) : null;
-      const categories = ['גינון', 'ניקיון', 'משאבות', 'גנרטורים', 'כיבוי אש', 'ביטוח'];
-      document.getElementById('modal-title').textContent = existing ? 'עריכת ספק' : 'הוספת ספק למאגר';
-      document.getElementById('modal-body').innerHTML = `
-        <form onsubmit="saveVendor(event, '${existing?.id || ''}')" class="space-y-4">
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label class="block text-xs font-bold text-navy-900 mb-1">שם חברה / ספק</label>
-              <input required name="name" value="${existing?.name || ''}" class="w-full px-3.5 py-2.5 rounded-xl border border-slateWarm-200 text-sm" />
-            </div>
-            <div>
-              <label class="block text-xs font-bold text-navy-900 mb-1">תחום</label>
-              <select name="category" class="w-full px-3.5 py-2.5 rounded-xl border border-slateWarm-200 text-sm">
-                ${categories.map((c) => `<option value="${c}" ${existing?.category === c ? 'selected' : ''}>${c}</option>`).join('')}
-              </select>
-            </div>
-          </div>
-          <div class="grid grid-cols-2 gap-3">
-            <div>
-              <label class="block text-xs font-bold text-navy-900 mb-1">איש קשר</label>
-              <input required name="contact" value="${existing?.contact || ''}" class="w-full px-3.5 py-2.5 rounded-xl border border-slateWarm-200 text-sm" />
-            </div>
-            <div>
-              <label class="block text-xs font-bold text-navy-900 mb-1">טלפון</label>
-              <input required name="phone" value="${existing?.phone || ''}" class="w-full px-3.5 py-2.5 rounded-xl border border-slateWarm-200 text-sm" />
-            </div>
-          </div>
-          <div class="grid grid-cols-2 gap-3">
-            <div>
-              <label class="block text-xs font-bold text-navy-900 mb-1">תוקף ביטוח</label>
-              <input type="date" name="insuranceExpiry" value="${existing?.insuranceExpiry || '2027-12-31'}" class="w-full px-3.5 py-2.5 rounded-xl border border-slateWarm-200 text-sm" />
-            </div>
-            <div>
-              <label class="block text-xs font-bold text-navy-900 mb-1">דירוג (1–5)</label>
-              <input type="number" step="0.1" min="1" max="5" name="rating" value="${existing?.rating || 4.8}" class="w-full px-3.5 py-2.5 rounded-xl border border-slateWarm-200 text-sm" />
-            </div>
-          </div>
-          <div class="flex items-center justify-between pt-2">
-            ${existing ? `<button type="button" onclick="deleteVendor('${existing.id}')" class="px-4 py-2.5 rounded-xl bg-red-50 text-red-600 text-sm font-bold">מחיקה</button>` : '<div></div>'}
-            <button type="submit" class="px-5 py-2.5 rounded-xl bg-navy-900 text-white text-sm font-bold">שמירת ספק</button>
-          </div>
-        </form>
-      `;
-      openModal();
-    }
-
-    function saveVendor(e, id) {
-      e.preventDefault();
-      const fd = new FormData(e.target);
-      const payload = {
-        id: id || `v-${Date.now()}`,
-        name: fd.get('name').trim(),
-        category: fd.get('category'),
-        contact: fd.get('contact').trim(),
-        phone: fd.get('phone').trim(),
-        insuranceExpiry: fd.get('insuranceExpiry'),
-        rating: Number(fd.get('rating')) || 4.5
-      };
-      if (id) state.vendors = state.vendors.map((v) => (v.id === id ? payload : v));
-      else state.vendors.unshift(payload);
-      saveState();
-      closeModal();
       renderVendors();
-      showToast('הספק נשמר במאגר');
+      renderChecks();
     }
 
-    function deleteVendor(id) {
-      state.vendors = state.vendors.filter((v) => v.id !== id);
-      state.buildings = state.buildings.map((b) => ({ ...b, vendorIds: (b.vendorIds || []).filter((x) => x !== id) }));
-      saveState();
-      closeModal();
-      renderVendors();
-      showToast('הספק נמחק');
+    function addBuilding(e) {
+      e.preventDefault();
+      data.buildings.push({
+        id: Date.now(),
+        name: document.getElementById('b-name').value.trim(),
+        contact: document.getElementById('b-contact').value.trim(),
+        phone: document.getElementById('b-phone').value.trim(),
+        budget: Number(document.getElementById('b-budget').value),
+        link: document.getElementById('b-link').value.trim()
+      });
+      e.target.reset();
+      saveData();
     }
 
-    // =========================================================================
-    // 7. INSPECTIONS RENDER & QUICK TOGGLE
-    // =========================================================================
-    function renderInspections() {
-      const bSelect = document.getElementById('insp-building-filter');
-      const currentB = bSelect.value || 'ALL';
-      bSelect.innerHTML = `<option value="ALL">כל הבניינים</option>` + state.buildings.map((b) => `<option value="${b.id}">${b.name}</option>`).join('');
-      bSelect.value = state.buildings.some((b) => b.id === currentB) ? currentB : 'ALL';
-
-      const statusFilter = document.getElementById('insp-status-filter')?.value || 'ALL';
-      const items = state.inspections.filter((i) =>
-        (bSelect.value === 'ALL' || i.buildingId === bSelect.value) &&
-        (statusFilter === 'ALL' || i.status === statusFilter)
-      );
-
-      document.getElementById('inspections-list').innerHTML = items.length ? items.map((i) => {
-        const b = state.buildings.find((x) => x.id === i.buildingId);
-        const badgeClass = i.status === 'דחוף'
-          ? 'bg-red-600 text-white'
-          : i.status === 'לטיפול'
-            ? 'bg-amber-500 text-white'
-            : 'bg-emerald-600 text-white';
-        return `
-          <div class="bg-white rounded-2xl border border-slateWarm-200 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-2xs">
-            <div class="space-y-1">
-              <div class="flex flex-wrap items-center gap-2">
-                <span class="text-xs font-extrabold text-gold-600">${b ? b.name : 'בניין'}</span>
-                <span class="text-xs px-2 py-0.5 rounded-md bg-slateWarm-100 text-navy-900 font-semibold">${i.area}</span>
-                <span class="text-xs text-slateWarm-600">עודכן: ${i.lastChecked}</span>
-              </div>
-              <div class="font-bold text-navy-900">${i.item}</div>
-              <div class="text-xs text-slateWarm-600">אחראי: ${i.assignee || 'לא שויך'}</div>
-            </div>
-            <div class="flex items-center gap-2 self-end sm:self-center">
-              <button onclick="cycleInspectionStatus('${i.id}')" class="px-3.5 py-2 rounded-xl text-xs font-extrabold ${badgeClass} shadow-2xs transition">
-                ${i.status} · החלף
-              </button>
-              <button onclick="deleteInspection('${i.id}')" class="p-2 rounded-xl text-slateWarm-600 hover:bg-red-50 hover:text-red-600">
-                <i data-lucide="trash-2" class="w-4 h-4"></i>
-              </button>
-            </div>
-          </div>
-        `;
-      }).join('') : `<div class="bg-white rounded-2xl border border-slateWarm-200 p-8 text-center text-slateWarm-600">אין נקודות בדיקה בסינון הנוכחי</div>`;
+    function addExpense(e) {
+      e.preventDefault();
+      data.expenses.push({
+        id: Date.now(),
+        date: document.getElementById('e-date').value,
+        building: document.getElementById('e-building').value.trim(),
+        category: document.getElementById('e-category').value,
+        vendor: document.getElementById('e-vendor').value.trim(),
+        planned: Number(document.getElementById('e-planned').value),
+        actual: Number(document.getElementById('e-actual').value),
+        status: document.getElementById('e-status').value
+      });
+      e.target.reset();
+      saveData();
     }
 
-    function cycleInspectionStatus(id) {
+    function toggleExpenseStatus(id) {
+      const item = data.expenses.find(e => e.id === id);
+      if (!item) return;
+      item.status = item.status === 'שולם' ? 'ממתין' : 'שולם';
+      saveData();
+    }
+
+    function addLead(e) {
+      e.preventDefault();
+      data.leads.push({
+        id: Date.now(),
+        address: document.getElementById('l-address').value.trim(),
+        contact: document.getElementById('l-contact').value.trim(),
+        phone: document.getElementById('l-phone').value.trim(),
+        source: document.getElementById('l-source').value,
+        stage: document.getElementById('l-stage').value,
+        notes: document.getElementById('l-notes').value.trim()
+      });
+      e.target.reset();
+      saveData();
+    }
+
+    function addVendor(e) {
+      e.preventDefault();
+      data.vendors.push({
+        id: Date.now(),
+        category: document.getElementById('v-category').value,
+        name: document.getElementById('v-name').value.trim(),
+        contact: document.getElementById('v-contact').value.trim(),
+        phone: document.getElementById('v-phone').value.trim(),
+        insurance: document.getElementById('v-insurance').value,
+        buildings: document.getElementById('v-buildings').value.trim()
+      });
+      e.target.reset();
+      saveData();
+    }
+
+    function addCheck(e) {
+      e.preventDefault();
+      data.checks.push({
+        id: Date.now(),
+        building: document.getElementById('c-building').value.trim(),
+        area: document.getElementById('c-area').value,
+        item: document.getElementById('c-item').value.trim(),
+        date: document.getElementById('c-date').value,
+        status: document.getElementById('c-status').value
+      });
+      e.target.reset();
+      saveData();
+    }
+
+    function toggleCheckStatus(id) {
       const order = ['תקין', 'לטיפול', 'דחוף'];
-      state.inspections = state.inspections.map((i) => {
-        if (i.id !== id) return i;
-        const next = order[(order.indexOf(i.status) + 1) % order.length];
-        return { ...i, status: next, lastChecked: new Date().toISOString().slice(0, 10) };
-      });
-      saveState();
-      renderCurrentTab();
-      showToast('סטטוס הבדיקה עודכן');
+      const item = data.checks.find(c => c.id === id);
+      if (!item) return;
+      item.status = order[(order.indexOf(item.status) + 1) % order.length];
+      saveData();
     }
 
-    function openInspectionModal() {
-      document.getElementById('modal-title').textContent = 'הוספת נקודה לבדיקה';
-      document.getElementById('modal-body').innerHTML = `
-        <form onsubmit="saveInspection(event)" class="space-y-4">
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label class="block text-xs font-bold text-navy-900 mb-1">בניין</label>
-              <select name="buildingId" class="w-full px-3.5 py-2.5 rounded-xl border border-slateWarm-200 text-sm">
-                ${state.buildings.map((b) => `<option value="${b.id}">${b.name}</option>`).join('')}
-              </select>
-            </div>
-            <div>
-              <label class="block text-xs font-bold text-navy-900 mb-1">מערכת / אזור</label>
-              <input required name="area" placeholder="למשל: משאבות, גנרטור, לובי" class="w-full px-3.5 py-2.5 rounded-xl border border-slateWarm-200 text-sm" />
-            </div>
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-navy-900 mb-1">מה לבדוק</label>
-            <input required name="item" placeholder="תיאור הבדיקה או התקלה" class="w-full px-3.5 py-2.5 rounded-xl border border-slateWarm-200 text-sm" />
-          </div>
-          <div class="grid grid-cols-2 gap-3">
-            <div>
-              <label class="block text-xs font-bold text-navy-900 mb-1">סטטוס</label>
-              <select name="status" class="w-full px-3.5 py-2.5 rounded-xl border border-slateWarm-200 text-sm">
-                <option value="לטיפול">לטיפול</option>
-                <option value="דחוף">דחוף</option>
-                <option value="תקין">תקין</option>
-              </select>
-            </div>
-            <div>
-              <label class="block text-xs font-bold text-navy-900 mb-1">אחראי / ספק</label>
-              <input name="assignee" placeholder="שם ספק או מנהל אחזקה" class="w-full px-3.5 py-2.5 rounded-xl border border-slateWarm-200 text-sm" />
-            </div>
-          </div>
-          <div class="flex justify-end pt-2">
-            <button type="submit" class="px-5 py-2.5 rounded-xl bg-navy-900 text-white text-sm font-bold">הוספה</button>
-          </div>
-        </form>
-      `;
-      openModal();
+    function deleteItem(collection, id) {
+      if (!confirm('למחוק רשומה זו?')) return;
+      data[collection] = data[collection].filter(item => item.id !== id);
+      saveData();
     }
 
-    function saveInspection(e) {
-      e.preventDefault();
-      const fd = new FormData(e.target);
-      state.inspections.unshift({
-        id: `i-${Date.now()}`,
-        buildingId: fd.get('buildingId'),
-        area: fd.get('area').trim(),
-        item: fd.get('item').trim(),
-        status: fd.get('status'),
-        assignee: fd.get('assignee').trim(),
-        lastChecked: new Date().toISOString().slice(0, 10)
-      });
-      saveState();
-      closeModal();
-      renderInspections();
-      showToast('נקודת בדיקה נוספה');
-    }
-
-    function deleteInspection(id) {
-      state.inspections = state.inspections.filter((i) => i.id !== id);
-      saveState();
-      renderInspections();
-      showToast('נקודת הבדיקה נמחקה');
-    }
-
-    // =========================================================================
-    // 8. EXPORT / IMPORT (JSON & CSV FOR GOOGLE SHEETS) & RESET
-    // =========================================================================
-    function openBackupModal() {
-      document.getElementById('modal-title').textContent = 'גיבוי, ייצוא וייבוא (Google Sheets / JSON)';
-      document.getElementById('modal-body').innerHTML = `
-        <div class="space-y-4">
-          <p class="text-sm text-slateWarm-600 leading-relaxed">
-            ייצא את הנתונים ל־<strong>JSON</strong> לגיבוי מלא, או ל־<strong>CSV</strong> כדי לייבא בקלות ל-Google Sheets של <span class="font-mono text-xs">bretonn100@gmail.com</span>.
-          </p>
-          <div class="grid grid-cols-2 gap-2.5">
-            <button onclick="exportJSON()" class="p-3.5 rounded-2xl border border-slateWarm-200 hover:bg-slateWarm-50 text-right space-y-1">
-              <div class="font-bold text-sm text-navy-900">ייצוא JSON מלא</div>
-              <div class="text-xs text-slateWarm-600">שחזור כל המערכת</div>
-            </button>
-            <button onclick="exportCSV('buildings')" class="p-3.5 rounded-2xl border border-slateWarm-200 hover:bg-slateWarm-50 text-right space-y-1">
-              <div class="font-bold text-sm text-navy-900">CSV בניינים</div>
-              <div class="text-xs text-slateWarm-600">כולל דמי ניהול 30%</div>
-            </button>
-            <button onclick="exportCSV('leads')" class="p-3.5 rounded-2xl border border-slateWarm-200 hover:bg-slateWarm-50 text-right space-y-1">
-              <div class="font-bold text-sm text-navy-900">CSV לידים</div>
-              <div class="text-xs text-slateWarm-600">משפך גיוס</div>
-            </button>
-            <button onclick="exportCSV('vendors')" class="p-3.5 rounded-2xl border border-slateWarm-200 hover:bg-slateWarm-50 text-right space-y-1">
-              <div class="font-bold text-sm text-navy-900">CSV ספקים</div>
-              <div class="text-xs text-slateWarm-600">מאגר ותוקף ביטוח</div>
-            </button>
-          </div>
-          <div class="pt-3 border-t border-slateWarm-100 space-y-2">
-            <label class="block text-xs font-bold text-navy-900">ייבוא קובץ גיבוי JSON</label>
-            <input type="file" accept=".json,application/json" onchange="importJSON(event)" class="block w-full text-xs text-slateWarm-600 file:ml-3 file:py-2 file:px-3.5 file:rounded-xl file:border-0 file:bg-navy-900 file:text-white file:font-bold" />
-          </div>
-        </div>
-      `;
-      openModal();
-    }
-
-    function downloadFile(filename, content, mimeType) {
-      const blob = new Blob([content], { type: mimeType });
+    function downloadFile(content, filename, type) {
+      const blob = new Blob([content], { type });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
@@ -1187,105 +1277,54 @@
     }
 
     function exportJSON() {
-      const stamp = new Date().toISOString().slice(0, 10);
-      downloadFile(`lighthouse-backup-${stamp}.json`, JSON.stringify(state, null, 2), 'application/json');
-      showToast('קובץ JSON הורד');
+      downloadFile(JSON.stringify(data, null, 2), 'lighthouse-backup.json', 'application/json');
     }
 
-    function exportCSV(type) {
-      const stamp = new Date().toISOString().slice(0, 10);
-      let rows = [];
-      if (type === 'buildings') {
-        rows = [['בניין', 'שכונה', 'דירות', 'תקציב חודשי', 'דמי ניהול 30%', 'ועד']].concat(
-          state.buildings.map((b) => [b.name, b.neighborhood, b.units, b.monthlyBudget, calcFee30(b.monthlyBudget), b.committeeContact])
-        );
-      } else if (type === 'leads') {
-        rows = [['כתובת', 'איש קשר', 'טלפון', 'מקור', 'שלב', 'תקציב משוער']].concat(
-          state.leads.map((l) => [l.address, l.contact, l.phone, l.source, l.stage, l.estBudget])
-        );
-      } else {
-        rows = [['שם', 'תחום', 'איש קשר', 'טלפון', 'תוקף ביטוח']].concat(
-          state.vendors.map((v) => [v.name, v.category, v.contact, v.phone, v.insuranceExpiry])
-        );
-      }
-      const csv = '\uFEFF' + rows.map((r) => r.map((cell) => `"${String(cell ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
-      downloadFile(`lighthouse-${type}-${stamp}.csv`, csv, 'text/csv;charset=utf-8;');
-      showToast(`קובץ CSV (${type}) הורד`);
-    }
-
-    function importJSON(e) {
-      const file = e.target.files?.[0];
+    function importJSON(event) {
+      const file = event.target.files[0];
       if (!file) return;
       const reader = new FileReader();
       reader.onload = () => {
         try {
-          const parsed = JSON.parse(String(reader.result));
-          if (!parsed.buildings || !parsed.leads || !parsed.vendors || !parsed.inspections) {
-            showToast('מבנה קובץ JSON אינו תואם');
-            return;
+          const parsed = JSON.parse(reader.result);
+          if (parsed.buildings && parsed.leads && parsed.vendors && parsed.checks) {
+            if (!Array.isArray(parsed.expenses)) parsed.expenses = [];
+            data = parsed;
+            saveData();
+            alert('הגיבוי יובא בהצלחה!');
+          } else {
+            alert('מבנה הקובץ אינו תקין.');
           }
-          state = parsed;
-          saveState();
-          closeModal();
-          renderCurrentTab();
-          showToast('הגיבוי שוחזר בהצלחה');
-        } catch {
-          showToast('שגיאה בקריאת קובץ JSON');
+        } catch (err) {
+          alert('שגיאה בקריאת הקובץ.');
         }
       };
       reader.readAsText(file);
     }
 
-    function requestResetSampleData() {
-      requestConfirm(
-        'איפוס לנתוני דוגמה',
-        'הפעולה תחליף את הנתונים המקומיים בנתוני הדוגמה של תל אביב. מומלץ לייצא JSON קודם.',
-        () => {
-          state = structuredClone(SAMPLE_DATA);
-          saveState();
-          renderCurrentTab();
-          showToast('נתוני הדוגמה אופסו');
-        }
-      );
+    function exportCSV() {
+      const lines = [
+        ['סוג', 'שם/כתובת', 'קטגוריה/איש קשר/אזור', 'ספק/טלפון/תאריך', 'מתוכנן/תקציב/סטטוס', 'בפועל/דמי ניהול/הערות', 'סטטוס תשלום/הפרש'].join(',')
+      ];
+      data.buildings.forEach(b => {
+        lines.push(['בניין', b.name, b.contact, b.phone, b.budget, Math.round(b.budget * 0.3), ''].map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(','));
+      });
+      data.expenses.forEach(e => {
+        lines.push(['הוצאה', e.building, e.category, `${e.vendor} (${e.date})`, e.planned, e.actual, e.status].map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(','));
+      });
+      data.leads.forEach(l => {
+        lines.push(['ליד', l.address, l.contact, l.phone, l.stage, l.notes, ''].map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(','));
+      });
+      data.vendors.forEach(v => {
+        lines.push(['ספק', v.name, v.category, v.phone, v.insurance, v.buildings, ''].map(x => `"${String(x ?? '').replace(/"/g, '""')}"`).join(','));
+      });
+      data.checks.forEach(c => {
+        lines.push(['בדיקה', c.building, c.area, c.date, c.status, c.item, ''].map(x => `"${String(x ?? '').replace(/"/g, '""')}"`).join(','));
+      });
+      downloadFile('\uFEFF' + lines.join('\n'), 'lighthouse-export.csv', 'text/csv;charset=utf-8;');
     }
 
-    // =========================================================================
-    // 9. MODAL & CONFIRM CONTROLS
-    // =========================================================================
-    function openModal() {
-      document.getElementById('modal-backdrop').classList.remove('hidden');
-      lucide.createIcons();
-    }
-    function closeModal() {
-      document.getElementById('modal-backdrop').classList.add('hidden');
-    }
-    function closeModalOnBackdrop(e) {
-      if (e.target.id === 'modal-backdrop') closeModal();
-    }
-    function requestConfirm(title, text, cb) {
-      document.getElementById('confirm-title').textContent = title;
-      document.getElementById('confirm-text').textContent = text;
-      confirmCallback = cb;
-      document.getElementById('confirm-backdrop').classList.remove('hidden');
-      lucide.createIcons();
-    }
-    function closeConfirm() {
-      document.getElementById('confirm-backdrop').classList.add('hidden');
-      confirmCallback = null;
-    }
-
-    document.getElementById('confirm-action-btn').addEventListener('click', () => {
-      const cb = confirmCallback;
-      closeConfirm();
-      if (typeof cb === 'function') cb();
-    });
-
-    document.querySelectorAll('[data-tab]').forEach((btn) => {
-      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
-    });
-
-    // Initial boot
-    switchTab('dashboard');
+    renderAll();
   </script>
 </body>
 </html>
