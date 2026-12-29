@@ -1,7 +1,285 @@
-<h2 class="text-xl sm:text-2xl font-extrabold text-navy-900">לידים וגיוס בניינים</h2>
-<p class="text-sm text-slateWarm-600">משפך גיוס מפרסום, מעקב פגישות והמרה ישירה לבניין פעיל</p>
-</div>
-        <div class="flex flex-
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>לייטהאוס — ניהול ואחזקת מבנים</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Heebo for crisp RTL Hebrew typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- SheetJS for Excel (.xlsx) & CSV Import -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Heebo', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            navy: {
+              950: '#081224',
+              900: '#0f203d',
+              800: '#173059',
+              700: '#214275',
+            },
+            gold: {
+              600: '#a67c2e',
+              500: '#c5973b',
+              400: '#d8b05a',
+              100: '#f9f3e3',
+            },
+            slateWarm: {
+              50: '#f8f7f4',
+              100: '#f1efe9',
+              200: '#e3dfd5',
+              600: '#5a6270',
+              700: '#424954',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #f8f7f4;
+      color: #0f203d;
+      -webkit-font-smoothing: antialiased;
+    }
+    .glass-header {
+      backdrop-filter: blur(12px);
+      background-color: rgba(255, 255, 255, 0.9);
+    }
+    .drawer-backdrop {
+      background-color: rgba(8, 18, 36, 0.45);
+      backdrop-filter: blur(3px);
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col pb-20 lg:pb-0">
+
+  <!-- Toast Notification Banner -->
+  <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 hidden transition-all duration-300">
+    <div id="toast-inner" class="flex items-center gap-2.5 px-4 py-2.5 rounded-2xl shadow-lg border text-sm font-medium bg-navy-900 text-white border-gold-500/40">
+      <i data-lucide="check-circle-2" class="w-4 h-4 text-gold-400"></i>
+      <span id="toast-text"></span>
+    </div>
+  </div>
+
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-30 glass-header border-b border-slateWarm-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <!-- Brand Identity -->
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-navy-900 flex items-center justify-center shadow-sm border border-gold-500/30 shrink-0">
+          <i data-lucide="building-2" class="w-5 h-5 text-gold-400"></i>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-navy-900 truncate">לייטהאוס</h1>
+            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-gold-100 text-gold-600 border border-gold-500/20">
+              תל אביב
+            </span>
+          </div>
+          <p class="text-[11px] text-slateWarm-600 truncate">ניהול ואחזקת מבנים · מודל 30%</p>
+        </div>
+      </div>
+
+      <!-- Desktop Tabs -->
+      <nav class="hidden lg:flex items-center gap-1 bg-slateWarm-100 p-1 rounded-2xl border border-slateWarm-200" aria-label="ניווט ראשי">
+        <button data-tab="dashboard" class="nav-btn flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-semibold transition-all">
+          <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+          לוח בקרה
+        </button>
+        <button data-tab="buildings" class="nav-btn flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-semibold transition-all">
+          <i data-lucide="building" class="w-4 h-4"></i>
+          בניינים פעילים
+        </button>
+        <button data-tab="budget" class="nav-btn flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-semibold transition-all">
+          <i data-lucide="wallet" class="w-4 h-4"></i>
+          תקציב והוצאות
+        </button>
+        <button data-tab="leads" class="nav-btn flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-semibold transition-all">
+          <i data-lucide="magnet" class="w-4 h-4"></i>
+          לידים וגיוס
+        </button>
+        <button data-tab="vendors" class="nav-btn flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-semibold transition-all">
+          <i data-lucide="wrench" class="w-4 h-4"></i>
+          מאגר ספקים
+        </button>
+        <button data-tab="inspections" class="nav-btn flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-semibold transition-all">
+          <i data-lucide="clipboard-check" class="w-4 h-4"></i>
+          נקודות לבדיקה
+        </button>
+      </nav>
+
+      <!-- Global Actions -->
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <button onclick="openBackupModal()" class="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white hover:bg-slateWarm-100 text-navy-900 border border-slateWarm-200 transition shadow-2xs" title="ייצוא / ייבוא גיבוי">
+          <i data-lucide="database" class="w-4 h-4 text-gold-600"></i>
+          <span class="hidden sm:inline">גיבוי / שיטס</span>
+        </button>
+        <button onclick="requestResetSampleData()" class="p-2 rounded-xl text-slateWarm-600 hover:text-red-600 hover:bg-red-50 border border-transparent hover:border-red-200 transition" title="איפוס נתוני דוגמה">
+          <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+    <!-- ==================== TAB 1: DASHBOARD ==================== -->
+    <section id="tab-dashboard" class="tab-content space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-navy-900">לוח בקרה — לייטהאוס</h2>
+          <p class="text-sm text-slateWarm-600">תמונת מצב מרכזית לכל המבנים, התקציבים, הלידים והבדיקות בשטח</p>
+        </div>
+        <div class="relative w-full sm:w-72">
+          <i data-lucide="search" class="w-4 h-4 text-slateWarm-600 absolute right-3.5 top-1/2 -translate-y-1/2"></i>
+          <input id="global-search" type="text" oninput="renderDashboard()" placeholder="חיפוש מהיר (בניין, ספק, ליד...)"
+            class="w-full pr-10 pl-4 py-2.5 rounded-xl bg-white border border-slateWarm-200 text-sm focus:outline-none focus:ring-2 focus:ring-gold-500/40 focus:border-gold-500" />
+        </div>
+      </div>
+
+      <!-- KPI Cards -->
+      <div id="kpi-grid" class="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4"></div>
+
+      <!-- Dashboard Grid -->
+      <div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
+        <div class="xl:col-span-2 bg-white rounded-2xl border border-slateWarm-200 shadow-xs overflow-hidden">
+          <div class="px-5 py-4 border-b border-slateWarm-100 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <i data-lucide="building-2" class="w-4 h-4 text-gold-600"></i>
+              <h3 class="font-bold text-navy-900">סיכום בניינים ותקציבים</h3>
+            </div>
+            <button onclick="switchTab('buildings')" class="text-xs font-semibold text-gold-600 hover:underline">לכל הבניינים ←</button>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-right text-sm">
+              <thead class="bg-slateWarm-50 text-slateWarm-600 text-xs border-b border-slateWarm-200">
+                <tr>
+                  <th class="py-3 px-4 font-semibold">בניין</th>
+                  <th class="py-3 px-4 font-semibold">דירות</th>
+                  <th class="py-3 px-4 font-semibold">תקציב חודשי</th>
+                  <th class="py-3 px-4 font-semibold">דמי ניהול (30%)</th>
+                  <th class="py-3 px-4 font-semibold">הוצאות בפועל</th>
+                  <th class="py-3 px-4 font-semibold">בדיקות</th>
+                </tr>
+              </thead>
+              <tbody id="dash-buildings-body" class="divide-y divide-slateWarm-100"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="space-y-6">
+          <div class="bg-white rounded-2xl border border-slateWarm-200 shadow-xs p-5">
+            <div class="flex items-center justify-between mb-4">
+              <div class="flex items-center gap-2">
+                <i data-lucide="alert-triangle" class="w-4 h-4 text-red-600"></i>
+                <h3 class="font-bold text-navy-900">נקודות דחופות ולטיפול</h3>
+              </div>
+              <button onclick="switchTab('inspections')" class="text-xs font-semibold text-gold-600 hover:underline">צ'ק-ליסט</button>
+            </div>
+            <div id="dash-urgent-list" class="space-y-2.5"></div>
+          </div>
+
+          <div class="bg-navy-900 text-white rounded-2xl p-5 shadow-sm border border-gold-500/20">
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-semibold uppercase tracking-wider text-gold-400">מעבר מהיר לדרייב</span>
+              <i data-lucide="folder-git-2" class="w-4 h-4 text-gold-400"></i>
+            </div>
+            <p class="text-sm text-slate-200 leading-relaxed mb-4">
+              הנתונים נשמרים מקומית בדפדפן שלך. לייצוא ל-Google Sheets ב־<span class="font-mono text-xs text-gold-400">bretonn100@gmail.com</span> לחץ על ייצוא CSV או JSON.
+            </p>
+            <div class="flex gap-2">
+              <button onclick="exportCSV('expenses')" class="flex-1 py-2 px-3 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold transition">
+                CSV הוצאות
+              </button>
+              <button onclick="exportJSON()" class="flex-1 py-2 px-3 rounded-xl bg-gold-500 hover:bg-gold-400 text-navy-950 text-xs font-bold transition">
+                גיבוי JSON
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: BUILDINGS ==================== -->
+    <section id="tab-buildings" class="tab-content hidden space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-navy-900">בניינים פעילים</h2>
+          <p class="text-sm text-slateWarm-600">כרטיסי בניין, חישוב דמי ניהול 30%, ספקים משויכים וקישורי תיקיות</p>
+        </div>
+        <button onclick="openBuildingModal()" class="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-sm font-bold shadow-sm transition">
+          <i data-lucide="plus" class="w-4 h-4 text-gold-400"></i>
+          הוספת בניין
+        </button>
+      </div>
+      <div id="buildings-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5"></div>
+    </section>
+
+    <!-- ==================== TAB 3: BUDGET & EXPENSES ==================== -->
+    <section id="tab-budget" class="tab-content hidden space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-navy-900">תקציב והוצאות</h2>
+          <p class="text-sm text-slateWarm-600">מעקב תקציב מול ביצוע לכל בניין, חישוב הפרשים וסטטוס תשלום לספקים</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="budget-building-filter" onchange="renderBudget()" class="px-3 py-2.5 rounded-xl bg-white border border-slateWarm-200 text-sm font-medium"></select>
+          <input id="budget-search" type="text" oninput="renderBudget()" placeholder="חיפוש קטגוריה או ספק..."
+            class="px-3 py-2.5 rounded-xl bg-white border border-slateWarm-200 text-sm w-48 focus:outline-none focus:ring-2 focus:ring-gold-500/40" />
+          <button onclick="openExpenseModal()" class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-sm font-bold shadow-sm transition">
+            <i data-lucide="plus" class="w-4 h-4 text-gold-400"></i>
+            הוצאה חדשה
+          </button>
+        </div>
+      </div>
+
+      <!-- Budget KPI Row -->
+      <div id="budget-kpi-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-4"></div>
+
+      <!-- Budget Table -->
+      <div class="bg-white rounded-2xl border border-slateWarm-200 shadow-xs overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-right text-sm">
+            <thead class="bg-slateWarm-50 text-slateWarm-600 text-xs border-b border-slateWarm-200">
+              <tr>
+                <th class="py-3.5 px-4 font-semibold">תאריך</th>
+                <th class="py-3.5 px-4 font-semibold">בניין</th>
+                <th class="py-3.5 px-4 font-semibold">קטגוריה</th>
+                <th class="py-3.5 px-4 font-semibold">ספק / פירוט</th>
+                <th class="py-3.5 px-4 font-semibold">מתוכנן</th>
+                <th class="py-3.5 px-4 font-semibold">בפועל</th>
+                <th class="py-3.5 px-4 font-semibold">הפרש</th>
+                <th class="py-3.5 px-4 font-semibold">סטטוס</th>
+                <th class="py-3.5 px-4 font-semibold">פעולות</th>
+              </tr>
+            </thead>
+            <tbody id="budget-table-body" class="divide-y divide-slateWarm-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: LEADS CRM ==================== -->
+    <section id="tab-leads" class="tab-content hidden space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-navy-900">לידים וגיוס בניינים</h2>
+          <p class="text-sm text-slateWarm-600">משפך גיוס מפרסום, מעקב פגישות והמרה ישירה לבניין פעיל</p>
+        </div>
         <div class="flex flex-wrap items-center gap-2">
           <select id="leads-source-filter" onchange="renderLeads()" class="px-3 py-2.5 rounded-xl bg-white border border-slateWarm-200 text-sm font-medium">
             <option value="ALL">כל מקורות הפרסום</option>
@@ -540,7 +818,6 @@
         state.buildings.map((b) => `<option value="${b.id}">${b.name}</option>`).join('');
       bSel.value = curB;
 
-          
       const sVal = document.getElementById('insp-status-filter').value;
       const items = state.inspections.filter((i) =>
         (curB === 'ALL' || i.buildingId === curB) &&
