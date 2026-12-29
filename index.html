@@ -1201,13 +1201,27 @@
       showToast('קובץ CSV הורד');
     }
 
-    function pickCol(row, candidates, fallback = '') {
+        function pickCol(row, candidates, fallback = '') {
+      const normalized = {};
+      Object.keys(row || {}).forEach((k) => {
+        normalized[String(k).replace(/\s+/g, ' ').trim()] = row[k];
+      });
       for (const key of candidates) {
-        if (row[key] !== undefined && row[key] !== null && String(row[key]).trim() !== '') {
-          return row[key];
+        const cleanKey = String(key).replace(/\s+/g, ' ').trim();
+        const val = normalized[cleanKey];
+        if (val !== undefined && val !== null && String(val).trim() !== '') {
+          return val;
         }
       }
       return fallback;
+    }
+
+    function mapLeadStage(rawStatus) {
+      const s = String(rawStatus || '').toLowerCase();
+      if (s.includes('נסגר') || s.includes('נחתם') || s.includes('הוחלט להתקדם')) return 'נסגר';
+      if (s.includes('הצעת מחיר') || s.includes('הועברה הצעה') || s.includes('נשלחה הצעה')) return 'הצעת מחיר';
+      if (s.includes('פגישה') || s.includes('ישיבה') || s.includes('פולואופ') || s.includes('מעקב')) return 'פגישה';
+      return 'פנייה חדשה';
     }
 
     function importExcelFile(event) {
@@ -1255,17 +1269,38 @@
             }
 
             if (target === 'leads') {
-              const address = String(pickCol(row, ['כתובת', 'בניין', 'שם בניין', 'address'])).trim();
-              if (!address) return;
+              const street = String(pickCol(row, ['רחוב', 'street'])).trim();
+              const num = String(pickCol(row, ['מספר', 'number'])).trim();
+              const city = String(pickCol(row, ['עיר', 'city'])).trim();
+              const fullAddress = [street, num].filter(Boolean).join(' ') + (city ? `, ${city}` : '');
+              const address = String(pickCol(row, ['כתובת', 'בניין', 'שם בניין', 'address'], fullAddress)).trim();
+
+              const contact = String(pickCol(row, ['איש קשר', 'שם', 'contact'])).trim();
+              const phone = String(pickCol(row, ['טלפון', 'נייד', 'phone'])).trim();
+              const email = String(pickCol(row, ['מייל', 'אימייל', 'email'])).trim();
+              const statusText = String(pickCol(row, ['סטטוס', 'שלב', 'stage'])).trim();
+              const notesRaw = String(pickCol(row, ['הערות', 'notes'])).trim();
+              const units = String(pickCol(row, ['דירות', 'units'])).trim();
+              const budget = Number(String(pickCol(row, ['תקציב חודשי לבניין', 'תקציב', 'estBudget'])).replace(/[^\d.]/g, '')) || 0;
+
+              if (!address && !contact && !phone) return;
+
+              const extraNotes = [
+                statusText ? `סטטוס: ${statusText}` : '',
+                email ? `מייל: ${email}` : '',
+                units ? `${units} דירות` : '',
+                notesRaw
+              ].filter(Boolean).join(' | ');
+
               state.leads.unshift({
                 id: uid,
-                address,
-                contact: String(pickCol(row, ['איש קשר', 'שם', 'contact'], '')).trim(),
-                phone: String(pickCol(row, ['טלפון', 'נייד', 'phone'], '')).trim(),
-                source: String(pickCol(row, ['מקור', 'מקור פרסום', 'source'], 'פייסבוק / אינסטגרם')).trim(),
-                stage: String(pickCol(row, ['שלב', 'סטטוס', 'stage'], 'פנייה חדשה')).trim(),
-                estBudget: Number(pickCol(row, ['תקציב', 'תקציב משוער', 'estBudget'], 0)) || 0,
-                notes: String(pickCol(row, ['הערות', 'notes'], '')).trim()
+                address: address || contact,
+                contact,
+                phone,
+                source: String(pickCol(row, ['מקור', 'בטיפול', 'source'], 'טבלה / ייבוא')).trim(),
+                stage: mapLeadStage(statusText),
+                estBudget: budget,
+                notes: extraNotes
               });
               added++;
             }
