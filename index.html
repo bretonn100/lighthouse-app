@@ -1202,26 +1202,123 @@
     }
 
     function pickCol(row, candidates, fallback = '') {
-      for (const key of candidates) {
-        if (row[key] !== undefined && row[key] !== null && String(row[key]).trim() !== '') {
-          return row[key];
-        }
-      }
-      return fallback;
+  const normalized = {};
+  Object.keys(row || {}).forEach((k) => {
+    normalized[String(k).replace(/\s+/g, ' ').trim()] = row[k];
+  });
+  for (const key of candidates) {
+    const cleanKey = String(key).replace(/\s+/g, ' ').trim();
+    const val = normalized[cleanKey];
+    if (val !== undefined && val !== null && String(val).trim() !== '') {
+      return val;
     }
+  }
+  return fallback;
+}
 
-    function importExcelFile(event) {
-      const file = event.target.files[0];
-      if (!file) return;
-      const target = document.getElementById('excel-import-target')?.value || 'vendors';
+function mapLeadStage(rawStatus) {
+  const s = String(rawStatus || '').toLowerCase();
+  if (s.includes('נסגר') || s.includes('נחתם') || s.includes('הוחלט להתקדם')) return 'נסגר';
+  if (s.includes('הצעת מחיר') || s.includes('הועברה הצעה') || s.includes('נשלחה הצעה')) return 'הצעת מחיר';
+  if (s.includes('פגישה') || s.includes('ישיבה') || s.includes('פולואופ') || s.includes('מעקב')) return 'פגישה';
+  return 'פנייה חדשה';
+}
 
-      if (typeof XLSX === 'undefined') {
-        showToast('ספריית האקסל לא נטענה — בדוק חיבור אינטרנט');
+function importExcelFile(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const target = document.getElementById('excel-import-target')?.value || 'vendors';
+
+  if (typeof XLSX === 'undefined') {
+    showToast('ספריית האקסל לא נטענה — בדוק חיבור אינטרנט');
+    return;
+  }
+
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    try {
+      const workbookData = new Uint8Array(e.target.result);
+      const workbook = XLSX.read(workbookData, { type: 'array' });
+      const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+      const rows = XLSX.utils.sheet_to_json(firstSheet, { defval: '' });
+
+      if (!rows.length) {
+        showToast('הקובץ ריק או ללא שורות נתונים');
         return;
       }
 
-      const reader = new FileReader();
-      reader.onload = (e) => {
+      const now = Date.now();
+      let added = 0;
+
+      rows.forEach((row, idx) => {
+        const uid = `${target[0]}-${now}-${idx}`;
+
+        if (target === 'leads') {
+          const street = String(pickCol(row, ['רחוב', 'street'])).trim();
+          const num = String(pickCol(row, ['מספר', 'number'])).trim();
+          const city = String(pickCol(row, ['עיר', 'city'])).trim();
+          const fullAddress = [street, num].filter(Boolean).join(' ') + (city ? `, ${city}` : '');
+          const address = String(pickCol(row, ['כתובת', 'בניין', 'שם בניין', 'address'], fullAddress)).trim();
+
+          const contact = String(pickCol(row, ['איש קשר', 'שם', 'contact'])).trim();
+          const phone = String(pickCol(row, ['טלפון', 'נייד', 'phone'])).trim();
+          const email = String(pickCol(row, ['מייל', 'אימייל', 'email'])).trim();
+          const statusText = String(pickCol(row, ['סטטוס', 'שלב', 'stage'])).trim();
+          const notesRaw = String(pickCol(row, ['הערות', 'notes'])).trim();
+          const units = String(pickCol(row, ['דירות', 'units'])).trim();
+          const budget = Number(String(pickCol(row, ['תקציב חודשי לבניין', 'תקציב', 'estBudget'])).replace(/[^\d.]/g, '')) || 0;
+
+          if (!address && !contact && !phone) return;
+
+          const extraNotes = [
+            statusText ? `סטטוס: ${statusText}` : '',
+            email ? `מייל: ${email}` : '',
+            units ? `${units} דירות` : '',
+            notesRaw
+          ].filter(Boolean).join(' | ');
+
+          state.leads.unshift({
+            id: uid,
+            address: address || contact,
+            contact,
+            phone,
+            source: String(pickCol(row, ['מקור', 'בטיפול', 'source'], 'טבלה / ייבוא')).trim(),
+            stage: mapLeadStage(statusText),
+            estBudget: budget,
+            notes: extraNotes
+          });
+          added++;
+          return;
+        }
+
+        if (target === 'vendors') {
+          const name = String(pickCol(row, ['שם', 'שם חברה', 'שם ספק', 'ספק', 'name'])).trim();
+          if (!name) return;
+          state.vendors.push({
+            id: uid,
+            name,
+            category: String(pickCol(row, ['תחום', 'מקצוע', 'קטגוריה', 'category'], 'אחר')).trim(),
+            contact: String(pickCol(row, ['איש קשר', 'נציג', 'contact'], '')).trim(),
+            phone: String(pickCol(row, ['טלפון', 'נייד', 'phone'], '')).trim(),
+            insuranceExpiry: String(pickCol(row, ['תוקף ביטוח', 'ביטוח', 'insuranceExpiry'], '')).trim(),
+            rating: Number(pickCol(row, ['דירוג', 'rating'], 5)) || 5
+          });
+          added++;
+        }
+      });
+
+      saveState();
+      closeModal();
+      switchTab(target);
+      showToast(`יובאו ${added} שורות בהצלחה!`);
+    } catch (err) {
+      console.error(err);
+      showToast('שגיאה בקריאת קובץ האקסל');
+    }
+  };
+  reader.readAsArrayBuffer(file);
+}
+
         try {
           const workbookData = new Uint8Array(e.target.result);
           const workbook = XLSX.read(workbookData, { type: 'array' });
